@@ -2266,7 +2266,9 @@ h1, h2, h3, h4 {
   background: var(--surface-2);
   color: var(--ink-soft);
   text-decoration: none;
-  transition: border-color var(--t-fast);
+  /* Plain ease over 0.4s: --t-fast's expo curve does ~90% of the change in the
+     first few frames, so the accent border read as snapping on. */
+  transition: border-color 0.4s ease;
 }
 .about__link::before {
   /* hollow node at rest → fills on hover/focus, echoing the portrait's
@@ -2306,7 +2308,7 @@ h1, h2, h3, h4 {
   background-size: 0% 1px;
   background-position: 0 100%;
   background-repeat: no-repeat;
-  transition: color var(--t-fast), background-size var(--t-fast);
+  transition: color 0.4s ease, background-size 0.4s ease;
 }
 .about__link:hover .v,
 .about__link:focus-visible .v { color: var(--accent); background-size: 100% 1px; }
