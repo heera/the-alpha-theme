@@ -891,6 +891,29 @@
     (metaRow || body).appendChild(focusBtn);
   }
 
+  /* ---- Search forms: no empty searches ----------------------------------
+     Covers the theme's forms and the core Search block (which always prints
+     `required`). Turns off the browser's past-searches dropdown, drops `required` so the browser's own "Please fill out this
+     field" bubble and hover tooltip never show; instead the arrow is disabled
+     while the box is empty. A disabled submit button also stops Enter
+     (implicit submission), and the submit guard catches spaces-only text.
+     Without JS the forms still work, they just allow an empty search. */
+  document.querySelectorAll('form[role="search"], form.wp-block-search').forEach(function (form) {
+    var field = form.querySelector('input[name="s"]');
+    var submit = form.querySelector('button[type="submit"], button:not([type]), .wp-block-search__button');
+    if (!field) return;
+    field.removeAttribute("required");
+    field.setAttribute("autocomplete", "off"); // no browser history dropdown (the core block has no setting for it)
+    var isEmpty = function () { return !field.value.trim(); };
+    var sync = function () { if (submit) submit.disabled = isEmpty(); };
+    field.addEventListener("input", sync);
+    window.addEventListener("pageshow", sync); // back/forward cache restores old text
+    sync();
+    form.addEventListener("submit", function (e) {
+      if (isEmpty()) { e.preventDefault(); field.focus(); }
+    });
+  });
+
   /* ---- Subscribe feed-URL copy button -----------------------------------
      Delegated on document so it works both on the /subscribe/ page and when
      that page's content is loaded into the footer drawer (injected HTML never
@@ -899,10 +922,11 @@
     var btn = e.target.closest && e.target.closest(".subscribe__copy");
     if (!btn) return;
     var row = btn.closest(".subscribe__feed-row");
-    var input = row
-      ? row.querySelector("input")
+    var field = row
+      ? row.querySelector(".subscribe__feed-url")
       : document.querySelector(btn.getAttribute("data-copy-target"));
-    if (!input) return;
+    if (!field) return;
+    var text = field.textContent.trim();
     var label = btn.querySelector(".subscribe__copy-label");
     var orig = label ? label.textContent : "Copy";
     var copied = btn.getAttribute("data-copied-label") || "Copied";
@@ -914,16 +938,21 @@
         btn.classList.remove("is-copied");
       }, 1600);
     };
-    input.focus();
-    input.select();
-    input.setSelectionRange(0, 99999);
+    // Highlight the URL so the visitor sees what was copied.
+    var sel = window.getSelection && window.getSelection();
+    if (sel) {
+      var range = document.createRange();
+      range.selectNodeContents(field);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
     if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(input.value).then(
+      navigator.clipboard.writeText(text).then(
         function () { done(true); },
-        function () { done(fallbackCopy(input.value)); }
+        function () { done(fallbackCopy(text)); }
       );
     } else {
-      done(fallbackCopy(input.value));
+      done(fallbackCopy(text));
     }
   });
 

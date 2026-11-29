@@ -4261,19 +4261,27 @@ body.single .prose { max-width: none; margin-inline: 0; }
   gap: 0.55rem;
   align-items: stretch;
 }
-.subscribe__feed-input {
-  /* cap so the input matches the URL length instead of stretching the row */
+.subscribe__feed-url {
+  /* Plain text, not a form field, so it can't be edited by accident. Sized to
+     the URL instead of stretching the row; a long URL wraps, never scrolls.
+     user-select: all makes one click grab the whole URL. */
   flex: 0 1 520px;
   min-width: 0;
+  display: flex;
+  align-items: center;
+  margin: 0;
   padding: 0.7rem 0.9rem;
   font-family: var(--font-mono);
   font-size: 0.88rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  user-select: all;
+  -webkit-user-select: all;
   background: var(--bg-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--ink);
 }
-.subscribe__feed-input:focus { outline: none; border-color: var(--accent); }
 .subscribe__copy {
   flex: 0 0 auto;
   display: inline-flex;
@@ -4907,6 +4915,16 @@ body.single .prose { max-width: none; margin-inline: 0; }
 .wp-block-search .wp-block-search__button:hover {
   color: var(--accent);
   transform: translateX(2px);
+}
+/* Empty search: the arrow is disabled (theme.js), so it reads as inert — no
+   accent, no nudge. A disabled submit also blocks Enter, so an empty query
+   can't be sent either way. */
+.search-form button:disabled,
+.wp-block-search .wp-block-search__button:disabled {
+  opacity: 0.4;
+  cursor: default;
+  color: var(--ink-soft);
+  transform: none;
 }
 
 /* Pagination */
