@@ -546,6 +546,20 @@ h1, h2, h3, h4 {
   .js .main,
   .js .site-footer { transform: none; transition: opacity 0.3s linear; }
 }
+/* CSS-only safety net. The inline head script adds .js before theme.js
+   loads, so if theme.js is blocked or throws, nothing would ever reveal the
+   page. After 4s (theme.js's own cap is 3s) these animations clear the loader
+   and show the content anyway. Scoped to the not-yet-revealed state so the
+   forwards fill never outlives a normal JS reveal. */
+.js .page-loader:not(.is-hidden) { animation: page-loader-failsafe 0.4s linear 4s forwards; }
+.js body:not(.is-ready) .main,
+.js body:not(.is-ready) .site-footer { animation: page-content-failsafe 0.6s ease-out 4s forwards; }
+@keyframes page-loader-failsafe {
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+@keyframes page-content-failsafe {
+  to { opacity: 1; transform: none; }
+}
 @keyframes page-loader-spin { to { transform: rotate(360deg); } }
 @keyframes page-loader-shimmer {
   from { background-position: 120% 0; }

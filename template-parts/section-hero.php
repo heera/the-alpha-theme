@@ -12,8 +12,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 <section id="home" class="hero" aria-label="<?php esc_attr_e( 'Introduction', 'the-alpha' ); ?>">
 	<div class="hero__bg">
 		<?php // One full landscape desk shot everywhere. Desktop fills it edge-to-edge (cover); mobile shows the WHOLE scene scaled down (contain) so nothing is cropped — see .hero__bg img in the max-width:760px block. ?>
+		<?php
+		// Smaller copies (encoded from hero.png) so phones don't pull the full
+		// 1537px file. The image spans the viewport width at every breakpoint.
+		$ta_hero = static function ( $file ) {
+			return add_query_arg( 'v', the_alpha_asset_ver( 'assets/img/' . $file ), THE_ALPHA_URI . '/assets/img/' . $file );
+		};
+		$ta_hero_srcset = implode(
+			', ',
+			array(
+				esc_url( $ta_hero( 'hero-768.webp' ) ) . ' 768w',
+				esc_url( $ta_hero( 'hero-1100.webp' ) ) . ' 1100w',
+				esc_url( $ta_hero( 'hero.webp' ) ) . ' 1537w',
+			)
+		);
+		?>
 		<img
-			src="<?php echo esc_url( add_query_arg( 'v', the_alpha_asset_ver( 'assets/img/hero.webp' ), THE_ALPHA_URI . '/assets/img/hero.webp' ) ); ?>"
+			src="<?php echo esc_url( $ta_hero( 'hero.webp' ) ); ?>"
+			srcset="<?php echo $ta_hero_srcset; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each URL escaped above. ?>"
+			sizes="100vw"
 			alt="" width="1537" height="1023" fetchpriority="high" decoding="async">
 	</div>
 
