@@ -529,7 +529,7 @@ function the_alpha_primary_nav() {
 	// and search results all live under Blog. The front page keeps its
 	// scroll-spy (theme.js), which owns .is-active there.
 	$current = '';
-	if ( ! $on_front && ( is_singular( 'post' ) || is_home() || is_page_template( 'page-blog.php' ) || is_archive() || is_search() ) ) {
+	if ( ! $on_front && ( is_singular( 'post' ) || is_home() || is_page( 'blog' ) || is_page_template( 'page-blog.php' ) || is_archive() || is_search() ) ) {
 		$current = 'blog';
 	}
 
