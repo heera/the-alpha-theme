@@ -598,7 +598,38 @@ h1, h2, h3, h4 {
    dark theme's one raised surface — the same literal as the rail and code
    blocks. Move the three together or not at all. */
 [data-theme="dark"] .to-top { background: #24292f; }
-.to-top:hover { border-color: var(--accent); color: var(--accent); }
+/* Hover / keyboard focus — 2026-11-30, his pick "A": the old hover only
+   recoloured the border (hidden under the progress ring below) and the thin
+   arrow, so it read as "nothing changed", worst in light mode. Now the button
+   takes a soft accent tint and the arrow turns accent and nudges up 2px,
+   pointing where it goes. Hover is gated to real pointers so a tap on iOS
+   doesn't leave it stuck tinted. Same-specificity dark rule sits AFTER the
+   dark base above so it wins. */
+.to-top {
+  transition: opacity var(--t), transform var(--t), border-color var(--t-fast),
+    background-color var(--t-fast), color var(--t-fast);
+}
+.to-top svg { transition: transform var(--t-fast); }
+.to-top:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+  background-color: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+[data-theme="dark"] .to-top:focus-visible { background-color: color-mix(in srgb, var(--accent) 14%, #24292f); }
+.to-top:focus-visible svg { transform: translateY(-2px); }
+@media (hover: hover) {
+  .to-top:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background-color: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  }
+  [data-theme="dark"] .to-top:hover { background-color: color-mix(in srgb, var(--accent) 14%, #24292f); }
+  .to-top:hover svg { transform: translateY(-2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .to-top:hover svg,
+  .to-top:focus-visible svg { transform: none; }
+}
 
 /* Scroll-progress ring — the same effect as the top .scroll-progress bar,
    wrapped around the button. --p (0..1) is set on scroll in theme.js; a conic
@@ -3220,7 +3251,7 @@ h1, h2, h3, h4 {
   width: 4px;
   height: 4px;
   margin-left: -2px;
-  border-radius: 50%;
+  transform: rotate(45deg);   /* 2026-11-30: diamond, matching the brand + Continue-reading diamonds; glow unchanged */
   background: var(--accent);
   /* small node core with a layered bloom (tight → medium → soft halo); sized to
      match the section-seam nodes, with a tighter glow radius. */
@@ -3325,15 +3356,17 @@ h1, h2, h3, h4 {
 }
 .site-footer__seal svg { display: block; }
 /* The cycle arrows fade out on hover (theme.js) so the WRONG TURN / DON'T CLICK
-   message isn't crossed by arrowheads where the long phrases reach the rim gaps. */
-.site-footer__seal-arrows { transition: opacity 0.35s var(--ease); }
-/* The left/right arrows only appear on hover, flanking the message. */
+   message isn't crossed by arrowheads where the long phrases reach the rim gaps.
+   The left/right arrows only appear on hover, flanking the message. Arrows and
+   words change TOGETHER as one crossfade (see .is-swapping below): everything
+   fades out, the words swap while hidden, then everything fades back in. */
+.site-footer__seal-arrows { transition: opacity 0.34s cubic-bezier(0.33, 1, 0.68, 1); }
 .site-footer__seal-arrows--sides { opacity: 0; }
+.site-footer__seal.is-hover .site-footer__seal-arrows { opacity: 0; }
+.site-footer__seal.is-hover .site-footer__seal-arrows--sides { opacity: 1; }
 /* Easter-egg link wrapping the seal (footer.php). The seal sits still at its
    steady glow; pointing at or focusing the link fades the rim words to the
-   hover set (theme.js) — no spin. The ::before extends the hit area ~20px
-   beyond the rings so hover registers reliably even when aiming at the outer
-   ring; the focus ring keeps it keyboard-reachable. The first-view blink
+   hover set (theme.js) — no spin. The focus ring keeps it keyboard-reachable. The first-view blink
    (--lit, below) is independent. */
 .site-footer__seal-link {
   grid-column: 2;
@@ -3348,17 +3381,10 @@ h1, h2, h3, h4 {
   -webkit-user-select: none;   /* dragging near a corner shouldn't blue-select the SVG */
   user-select: none;
 }
-/* The visible rings reach almost to the box edge, so aiming at the outer ring
-   lands right on the hit boundary. This invisible pad extends the hit area ~20px
-   beyond the seal WITHOUT shifting layout (absolutely positioned); border-radius
-   makes it a CIRCLE so the box corners don't trigger hover — the hit shape
-   matches the round seal. */
-.site-footer__seal-link::before {
-  content: "";
-  position: absolute;
-  inset: -20px;
-  border-radius: 50%;
-}
+/* Hover area = the seal's own round box: its edge sits ~6px outside the outer
+   ring, inside the ring's glow. 2026-11-30: an invisible 20px pad around it was
+   removed; it kept the hover message up while the pointer was already off the
+   ring ("keeps hover when I move out but very near"). */
 .site-footer__seal-link:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
   outline-offset: 8px;
@@ -3378,12 +3404,20 @@ h1, h2, h3, h4 {
      ring. Without this, top text grows outward (CODE crowds the border) while
      bottom text grows inward (EAT sits inset) — same radius, opposite offset. */
   dominant-baseline: central;
-  /* Hover word swap: fade out, swap while hidden, fade back in (theme.js). */
-  transition: opacity 0.15s var(--ease);
+  /* Hover word swap: fade out, swap while hidden, fade back in (theme.js).
+     2026-11-30: was 0.15s each way on an expo-out curve, which dropped the
+     words almost instantly and read as a flicker. Now a gentle ease-in out
+     (0.2s) and a slower ease-out in (0.34s), shared with the arrows. */
+  transition: opacity 0.34s cubic-bezier(0.33, 1, 0.68, 1);
 }
-.site-footer__seal.is-swapping .site-footer__seal-text { opacity: 0; }
+.site-footer__seal.is-swapping .site-footer__seal-text,
+.site-footer__seal.is-swapping .site-footer__seal-arrows {
+  opacity: 0;
+  transition: opacity 0.2s cubic-bezier(0.32, 0, 0.67, 0);
+}
 @media (prefers-reduced-motion: reduce) {
-  .site-footer__seal-text { transition: none; }
+  .site-footer__seal-text,
+  .site-footer__seal-arrows { transition: none; }
 }
 /* Light mode: terracotta at full strength (~6.2:1 on cream) — the toned-down
    opacity reads as washed-out on the light surface, so take it to 1. */
@@ -3822,8 +3856,10 @@ body.single .prose { max-width: none; margin-inline: 0; }
   .focus-toggle {
     display: inline-flex;
     position: fixed;
-    top: 1.25rem;
-    right: 1.25rem;
+    /* 22px = .to-top's offsets: the two floating corner controls share one
+       right edge (2026-11-30; was 1.25rem = 20px). */
+    top: 22px;
+    right: 22px;
     z-index: 121;
     align-items: center;
     gap: 0.4rem;
@@ -3840,7 +3876,7 @@ body.single .prose { max-width: none; margin-inline: 0; }
     cursor: pointer;
     transition: color var(--t-fast), border-color var(--t-fast), background var(--t-fast);
   }
-  .admin-bar .focus-toggle { top: calc(1.25rem + 32px); }
+  .admin-bar .focus-toggle { top: calc(22px + 32px); }
   .focus-toggle:hover,
   .focus-toggle:focus-visible { color: var(--accent); border-color: var(--accent); }
   .focus-toggle svg { width: 15px; height: 15px; flex-shrink: 0; }
@@ -4386,17 +4422,28 @@ body.single .prose { max-width: none; margin-inline: 0; }
     color-mix(in srgb, var(--accent) 14%, transparent)
   );
 }
+/* 2026-11-30: the terminus is a diamond, not a dot, so it matches the brand
+   diamonds beside the site name: same fill, same quiet glow, same light-mode
+   gold. 5px square rotated = ~7px across, the old dot's footprint. */
 .related__rule::after {
   content: "";
   position: absolute;
-  right: -4px;
+  right: -3px;
   top: 50%;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-  transform: translateY(-50%);
-  box-shadow: 0 0 12px -2px color-mix(in srgb, var(--accent) 80%, transparent);
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  transform: rotate(45deg);
+  background: color-mix(in srgb, var(--accent) 85%, transparent);
+  box-shadow:
+    0 0 3px color-mix(in srgb, var(--accent) 45%, transparent),
+    0 0 7px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+[data-theme="light"] .related__rule::after {
+  background: rgba(224, 166, 64, 0.9);
+  box-shadow:
+    0 0 3px rgba(230, 166, 64, 0.4),
+    0 0 7px rgba(236, 178, 84, 0.12);
 }
 .related__lede {
   margin: 0.55rem 0 0;

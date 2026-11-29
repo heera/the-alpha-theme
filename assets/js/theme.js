@@ -567,8 +567,6 @@
   var sealLink = seal && document.querySelector(".site-footer__seal-link");
   if (seal && sealLink) {
     var sealWords = seal.querySelectorAll(".site-footer__seal-text textPath"); // N, E, S, W
-    var arrowsCorners = seal.querySelector(".site-footer__seal-arrows");        // four corner arrows (rest)
-    var arrowsSides = seal.querySelector(".site-footer__seal-arrows--sides");   // two side arrows (hover)
     var restWords = ["CODE", "SNIFF", "EAT", "SLEEP"];
     // On hover the two phrases ride the top and bottom arcs (sides cleared), so
     // they read upright and in order.
@@ -578,48 +576,46 @@
         if (words[i] !== undefined) sealWords[i].textContent = words[i];
       }
     };
-    // Fade the words out, swap them while hidden, fade back in (CSS does the
-    // 0.15s fades). A quick in-out only keeps the latest target. Reduced
-    // motion swaps instantly.
-    var SWAP_MS = 150;
+    // Fade words + arrows out together, swap while hidden, fade back in (CSS
+    // owns the timing: 0.2s out, 0.34s in). Only a real change of state starts
+    // a swap: pointerenter followed by the click's focusin used to restart it
+    // and flicker. A quick in-out keeps only the latest target. Reduced motion
+    // swaps instantly.
+    var SWAP_MS = 200;
     var swapTimer = null;
-    var swapSealWords = function (words) {
+    var sealHoverShown = false; // what the seal is showing (or swapping to)
+    var showState = function (hover) {
+      if (hover === sealHoverShown) return;
+      sealHoverShown = hover;
+      var apply = function () {
+        setSealWords(hover ? hoverWords : restWords);
+        seal.classList.toggle("is-hover", hover);
+      };
       if (reduceMotion) {
-        setSealWords(words);
+        apply();
         return;
       }
       clearTimeout(swapTimer);
       seal.classList.add("is-swapping");
       swapTimer = setTimeout(function () {
-        setSealWords(words);
+        apply();
         seal.classList.remove("is-swapping");
       }, SWAP_MS);
     };
 
-    var sealActive = false; // pointer over it or keyboard focus inside
-    var showHover = function () {
-      swapSealWords(hoverWords);
-      // Corner arrows out (they'd cross the long phrases), side arrows in.
-      if (arrowsCorners) arrowsCorners.style.opacity = "0";
-      if (arrowsSides) arrowsSides.style.opacity = "1";
+    // Hover OR keyboard focus shows the message; it returns to rest only once
+    // both are gone.
+    var pointerIn = false;
+    var focusIn = false;
+    var sync = function () {
+      showState(pointerIn || focusIn);
     };
-    var showRest = function () {
-      swapSealWords(restWords);
-      if (arrowsCorners) arrowsCorners.style.opacity = "";
-      if (arrowsSides) arrowsSides.style.opacity = "";
-    };
-    var enter = function () {
-      sealActive = true;
-      showHover();
-    };
-    var leave = function () {
-      sealActive = false;
-      showRest();
-    };
+    var enter = function () { pointerIn = true; sync(); };
+    var leave = function () { pointerIn = false; sync(); };
+    sealLink.addEventListener("focusin", function () { focusIn = true; sync(); });
+    sealLink.addEventListener("focusout", function () { focusIn = false; sync(); });
     sealLink.addEventListener("pointerenter", enter);
-    sealLink.addEventListener("focusin", enter);
     sealLink.addEventListener("pointerleave", leave);
-    sealLink.addEventListener("focusout", leave);
 
     // Not a crawlable <a href> (bots would follow it to the 404). Navigate on
     // activation instead — resolves to <origin>/wrong-turn, which 404s into the

@@ -524,16 +524,28 @@ function the_alpha_primary_nav() {
 	$on_front = is_front_page();
 	$base     = $on_front ? '' : home_url( '/' );
 
+	// Off the front page there is no scroll-spy to light an item, so mark the
+	// section the page belongs to here: every post, the blog index, archives
+	// and search results all live under Blog. The front page keeps its
+	// scroll-spy (theme.js), which owns .is-active there.
+	$current = '';
+	if ( ! $on_front && ( is_singular( 'post' ) || is_home() || is_page_template( 'page-blog.php' ) || is_archive() || is_search() ) ) {
+		$current = 'blog';
+	}
+
 	echo '<ul class="nav__list" role="list">';
 	foreach ( the_alpha_sections() as $slug => $label ) {
+		$is_current = ( $slug === $current );
 		printf(
 			// The icon is aria-hidden, so the accessible name stays exactly the
 			// visible label — WCAG 2.5.3 holds.
-			'<li><a class="nav__link" href="%1$s#%2$s" data-section="%2$s">%3$s<span class="nav__label">%4$s</span></a></li>',
+			'<li><a class="nav__link%5$s" href="%1$s#%2$s" data-section="%2$s"%6$s>%3$s<span class="nav__label">%4$s</span></a></li>',
 			esc_url( $base ),
 			esc_attr( $slug ),
 			the_alpha_nav_icon( $slug ), // safe: hand-authored inline SVG.
-			esc_html( $label )
+			esc_html( $label ),
+			$is_current ? ' is-active' : '',
+			$is_current ? ' aria-current="true"' : ''
 		);
 	}
 	echo '</ul>';
