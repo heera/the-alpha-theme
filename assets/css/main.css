@@ -226,8 +226,8 @@
   /* Veil mirrors the dark mode's directional fade: dense on the left
      (continues the sidebar into the photo), opens up on the right so the
      subject can breathe instead of dissolving into the background.
-     Less opaque than the dark veil — the warm sepia filter on the hero
-     image keeps text readable without needing a near-solid cover. */
+     Less opaque than the dark veil — the low-key hero photo keeps text
+     readable without needing a near-solid cover. */
   /* Left edge starts at the sidebar cream (--bg-2 #ece9e1, near-opaque) so the
      sidebar→hero seam disappears like dark mode, then warms to sand within the
      first slice so most of the hero still reads warm, and opens to the photo. */
@@ -1294,14 +1294,9 @@ h1, h2, h3, h4 {
 [data-theme="dark"] .hero__bg img {
   filter: brightness(1.28) contrast(1.06) saturate(1.08);
 }
-/* Light mode: show the photo in colour with real snap. The old grade lifted
-   brightness while *lowering* contrast, which flattened the scene into a hazy
-   sepia film. Pull brightness back a touch and push contrast + saturation so
-   the mug, plant and bottles read crisp; the veil (below) still does the airy
-   left-to-right fade without needing the photo washed out. */
-[data-theme="light"] .hero__bg img {
-  filter: grayscale(0.7) brightness(1.1) contrast(1.1) saturate(1.16);
-}
+/* Light mode: no grade — the photo shows as shot. Its warm amber sits with the
+   cream paper, bronze accent and sepia avatar; the old grayscale(0.7) grade left
+   light mode greyer and gloomier than dark mode. */
 /* The dissolved photo reveals .hero__bg's background. Default --bg is bright
    paper (#f5f3ef) which pops as a "deep white bar" against the photo; set it to
    a warm taupe (a touch darker than the About surface) so the bottom reads as a
@@ -5682,11 +5677,6 @@ body.drawer-open { overflow: hidden; }
     object-position: top center;
     -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 34vw, rgba(0,0,0,0.88) 43vw, rgba(0,0,0,0.66) 50vw, rgba(0,0,0,0.4) 56vw, rgba(0,0,0,0.18) 61vw, rgba(0,0,0,0.06) 64vw, transparent 66vw);
             mask-image: linear-gradient(to bottom, #000 0, #000 34vw, rgba(0,0,0,0.88) 43vw, rgba(0,0,0,0.66) 50vw, rgba(0,0,0,0.4) 56vw, rgba(0,0,0,0.18) 61vw, rgba(0,0,0,0.06) 64vw, transparent 66vw);
-  }
-  /* Light mode mobile: match the desktop light grade exactly (grayscale 0.7 +
-     washed bright), so the hero photo reads identically across screen sizes. */
-  [data-theme="light"] .hero__bg img {
-    filter: grayscale(0.7) brightness(1.1) contrast(1.1) saturate(1.16);
   }
   /* Text takes the space between photo and scroll hint, centred vertically so
      the full-height hero stays balanced. Full-width with side padding (the hero
