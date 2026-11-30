@@ -1317,6 +1317,18 @@ h1, h2, h3, h4 {
    is deliberately `none` (a cream wash there re-introduced a white bar).
    It is a TOKEN because #about repeats it below the fold; see --hero-fog. */
 [data-theme="light"] .hero__bg { background: var(--hero-fog); }
+/* Desktop light, 2026-11-30: with the grade gone the photo is dark wood
+   (~36,25,16). Fading it straight onto the pale fog went through a GREY band
+   (warmth fell to +14 mid-fade). So the ground under the dissolve starts as the
+   photo's own brown and walks through warm wood tones to the fog: warmth now
+   rises steadily (+16 → +58 → +36) with no grey step. Phones keep their own
+   ground (the .hero ramp in the max-width:760px block). */
+@media (min-width: 761px) {
+  [data-theme="light"] .hero__bg {
+    background: linear-gradient(to bottom,
+      #2b1d12 0, #2b1d12 72%, #6b4a2c 84%, #b58f68 93%, var(--hero-fog) 100%);
+  }
+}
 /* Dark takes the same ground, so the photo's dissolve lands on warmth in both
    themes and only the depth differs — the arrangement the mask comment above
    already describes. */
@@ -1533,8 +1545,12 @@ h1, h2, h3, h4 {
 [data-theme="light"] .hero__scroll span {
   box-shadow: 0 1px 4px rgba(245, 243, 239, 0.6);
 }
+/* 2026-11-30: the pill now sits on the photo's brown wood (the fade starts
+   from the wood's own brown), and the bronze dot (#8A6037) matched it almost
+   exactly, so it vanished. A brighter bronze from the same family stays on
+   accent and still reads (his call: no white-ish dot). */
 [data-theme="light"] .hero__scroll span::after {
-  background: var(--accent);
+  background: #dc9b58;
 }
 /* Dark mode: the light-mode cue is a letterpress — dark ink with a cream
    highlight below, pressed into the paper. Dark mode gets the same gesture
