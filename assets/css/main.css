@@ -1414,6 +1414,24 @@ h1, h2, h3, h4 {
 [data-theme="light"] .hero__title {
   color: #ccd1d8;
 }
+/* A soft dark cloud behind the name, no visible edges. At laptop widths
+   (1280–1440) the mug's printed "KEEP CALM" text sits right behind the name and
+   shows through the letters — strongest in dark mode, where the print reads
+   orange. Desktop only: on phones the name sits on the light lower half. */
+@media (min-width: 761px) {
+  .hero__title {
+    position: relative;
+    isolation: isolate;
+  }
+  .hero__title::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -18% -6% -22% -6%;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.55) 40%, transparent 72%);
+    pointer-events: none;
+  }
+}
 .hero__roles {
   /* slim, tracked monospace — the same stylish family as the side nav,
      on one line, never wider than "Sheikh Heera". */
