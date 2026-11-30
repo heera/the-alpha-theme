@@ -1593,6 +1593,17 @@ h1, h2, h3, h4 {
 .hero__scroll:focus-visible span::after {
   box-shadow: 0 0 1px var(--accent);
 }
+/* Light: the pill sits on brown wood, where --accent sinks. Light the pill
+   with the same brighter bronze as the dot so the two stay one mark. */
+[data-theme="light"] .hero__scroll:hover span,
+[data-theme="light"] .hero__scroll:focus-visible span {
+  border-color: #dc9b58;
+  box-shadow: 0 0 1px #dc9b58, inset 0 0 1px #dc9b58;
+}
+[data-theme="light"] .hero__scroll:hover span::after,
+[data-theme="light"] .hero__scroll:focus-visible span::after {
+  box-shadow: 0 0 1px #dc9b58;
+}
 
 /* ----- Buttons ------------------------------------------------------------ */
 .btn {
