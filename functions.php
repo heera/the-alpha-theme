@@ -1278,6 +1278,23 @@ function the_alpha_recent_posts_widget( $instance, $widget, $args ) {
 add_filter( 'widget_display_callback', 'the_alpha_recent_posts_widget', 10, 3 );
 
 /**
+ * Retired page slugs, each with the home-page anchor it now lives at.
+ *
+ * One list for both jobs: the redirect below, and telling Agentimus to leave
+ * these pages out of the sitemap — a listed URL that redirects is a "Page with
+ * redirect" error in Search Console.
+ *
+ * @return array<string,string> Slug => home-page anchor.
+ */
+function the_alpha_retired_pages() {
+	return array(
+		'who'   => '/#about',
+		'touch' => '/#contact',
+		'terms' => '/#terms',
+	);
+}
+
+/**
  * Fold old standalone page URLs into the single-page front.
  *
  * These pages are still indexed by search engines (and get typed/shared
@@ -1303,18 +1320,14 @@ add_filter( 'widget_display_callback', 'the_alpha_recent_posts_widget', 10, 3 );
  * homepage and found nothing to show. No request header gets past a cached
  * answer, so no bypass lives here any more.
  *
- * Map is slug => home-page anchor. Add future retirees here.
+ * The map lives in the_alpha_retired_pages(); add future retirees there.
  */
 function the_alpha_retired_page_redirects() {
 	if ( is_admin() ) {
 		return;
 	}
 
-	$retired = array(
-		'who'   => '/#about',
-		'touch' => '/#contact',
-		'terms' => '/#terms',
-	);
+	$retired = the_alpha_retired_pages();
 
 	// Match the top-level slug from the request path: /who and /who/ both map to
 	// "who", but a nested /blog/who/ stays "blog/who" and is left alone.
@@ -1329,6 +1342,27 @@ function the_alpha_retired_page_redirects() {
 // Priority 1: run before redirect_canonical (10) so a deleted /who redirects
 // cleanly to #about instead of WordPress guessing a 404 fallback first.
 add_action( 'template_redirect', 'the_alpha_retired_page_redirects', 1 );
+
+/**
+ * Leave the retired pages out of the Agentimus sitemap.
+ *
+ * Only pages that still exist matter: /who and /touch were deleted, /terms
+ * stays because the Terms drawer reads it, but it redirects, so search engines
+ * should not be sent there.
+ *
+ * @param int[] $ids Post IDs already left out.
+ * @return int[]
+ */
+function the_alpha_sitemap_exclude_retired( $ids ) {
+	foreach ( array_keys( the_alpha_retired_pages() ) as $slug ) {
+		$page = get_page_by_path( $slug );
+		if ( $page ) {
+			$ids[] = (int) $page->ID;
+		}
+	}
+	return $ids;
+}
+add_filter( 'agentimus_sitemap_exclude_ids', 'the_alpha_sitemap_exclude_retired' );
 
 /**
  * Open outgoing links in a new tab.
