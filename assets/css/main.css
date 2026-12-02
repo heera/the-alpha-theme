@@ -2332,26 +2332,15 @@ h1, h2, h3, h4 {
   border-color: var(--accent);
   outline: none;
 }
-.about__link:hover::before,
-.about__link:focus-visible::before { content: "\25CF"; }
+/* ⭐ HIS CALL, 2026-12-02: hover changes the border only — the bullet no
+   longer fills and the handle no longer recolours or underlines. */
 /* Keep each handle on a single row: multi-word names ("Stack Overflow",
    "X (Twitter)") would otherwise break at their internal space and split the
    block onto two lines while single-word ones stay on one. */
 .about__links .k,
 .about__links .v { white-space: nowrap; }
 .about__links .k { color: var(--ink); font-weight: 600; }
-.about__links .v {
-  color: var(--ink-soft);
-  /* accent hairline wipes in under the handle on hover — same interaction
-     language as the contact rows. */
-  background-image: linear-gradient(currentColor, currentColor);
-  background-size: 0% 1px;
-  background-position: 0 100%;
-  background-repeat: no-repeat;
-  transition: color 0.4s ease, background-size 0.4s ease;
-}
-.about__link:hover .v,
-.about__link:focus-visible .v { color: var(--accent); background-size: 100% 1px; }
+.about__links .v { color: var(--ink-soft); }
 
 /* Fragrance subsection — full-width, single column. Atmosphere lives on
    #about (below) so it bleeds continuously across the whole section. */
@@ -2376,13 +2365,15 @@ h1, h2, h3, h4 {
   margin: 0;
   padding: 0.6rem 0 0.9rem 2.6rem;
   font-family: var(--font-brand);
-  font-size: clamp(1.25rem, 0.95rem + 1vw, 1.7rem);
+  /* ⭐ HIS CALL, 2026-12-02: smaller and quieter (was clamp(1.25rem, 0.95rem
+     + 1vw, 1.7rem), --ink, with an ember glow) so it stops competing with the
+     Passion heading. */
+  font-size: clamp(1.05rem, 0.9rem + 0.4vw, 1.25rem);
   font-style: italic;
   font-weight: 400;
   line-height: 1.32;
   letter-spacing: 0;
-  color: var(--ink);
-  text-shadow: 0 0 32px color-mix(in srgb, var(--frag-ember) 55%, transparent);
+  color: var(--ink-soft);
 }
 .frag__quote::before {
   content: "\201C";
@@ -2390,12 +2381,12 @@ h1, h2, h3, h4 {
   left: 0;
   top: -0.15em;
   font-family: var(--font-brand);
-  font-size: 3em;
+  font-size: 2.2em;
   font-style: italic;
   font-weight: 400;
   line-height: 0.75;
   color: var(--accent);
-  opacity: 0.55;
+  opacity: 0.4;
   pointer-events: none;
 }
 .frag__quote::after {
