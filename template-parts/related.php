@@ -66,7 +66,6 @@ $ta_rel_query = new WP_Query( array(
 		<h2 class="related__title" id="related-heading"><?php esc_html_e( 'Continue reading', 'the-alpha' ); ?></h2>
 		<span class="related__rule" aria-hidden="true"></span>
 	</div>
-	<p class="related__lede"><?php esc_html_e( 'More articles you might find useful.', 'the-alpha' ); ?></p>
 
 	<div class="cards related__cards">
 		<?php

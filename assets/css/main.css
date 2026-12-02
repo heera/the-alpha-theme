@@ -4448,6 +4448,9 @@ body.single .prose { max-width: none; margin-inline: 0; }
   padding-top: clamp(1.6rem, 1.1rem + 1.4vw, 2.4rem);
   border-top: 1px solid var(--border);
 }
+/* Right after the tags row: no second rule, the "Continue reading" line
+   already marks the new section. */
+.entry__foot + .related { margin-top: 3.2rem; padding-top: 0; border-top: 0; }
 .related__head {
   display: flex;
   align-items: center;
@@ -4499,11 +4502,6 @@ body.single .prose { max-width: none; margin-inline: 0; }
   box-shadow:
     0 0 3px rgba(230, 166, 64, 0.4),
     0 0 7px rgba(236, 178, 84, 0.12);
-}
-.related__lede {
-  margin: 0.55rem 0 0;
-  color: var(--ink-soft);
-  font-size: 0.92rem;
 }
 .related__cards {
   margin-top: clamp(1.3rem, 0.9rem + 1vw, 1.9rem);
