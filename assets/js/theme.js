@@ -249,30 +249,76 @@
     .filter(Boolean);
 
   links.forEach(function (l) {
-    l.addEventListener("click", function (e) {
+    l.addEventListener("click", function () {
       if (window.innerWidth <= 1024) setNav(false);
-      // Contact is the last section on the front page. On DESKTOP it's sized to
-      // sit with the footer in one viewport, so landing on its top seam also
-      // brings the whole footer into view. Aim at the SEAM, not the document
-      // bottom: the two are the same position once the sizing is right, but on
-      // a viewport too short to hold contact + footer the document bottom
-      // overshoots and cuts the section's own top off. On mobile/tablet
-      // (<=1024px) sections are stacked at content height and the footer is a
-      // full screen below, so let the native anchor jump handle it (CSS
-      // .section scroll-margin-top lands it just below the sticky topbar).
-      // Only override when #contact exists (front page); on archive / single
-      // pages let the link navigate normally.
-      var contactEl = document.getElementById("contact");
-      if (
-        l.getAttribute("data-section") === "contact" &&
-        contactEl &&
-        window.innerWidth > 1024
-      ) {
-        e.preventDefault();
-        if (history.replaceState) history.replaceState(null, "", "#contact");
-        window.scrollTo({ top: sectionTop(contactEl), behavior: "smooth" });
-      }
     });
+  });
+
+  /* ---- Section glide ------------------------------------------------------
+     Chrome's own smooth scroll rushes (≈45px a frame on an 877px hop, which
+     strobes) and then creeps the last pixels for over half a second — it read
+     as shaky. Links to a front-page section (nav, hero buttons, scroll dot)
+     glide instead on an ease-in-out curve whose length grows with distance:
+     calm start, well under Chrome's top speed, a clean stop. Any wheel,
+     touch or key from the reader hands control straight back. */
+  var glideRaf = 0;
+  function stopGlide() {
+    if (glideRaf) cancelAnimationFrame(glideRaf);
+    glideRaf = 0;
+  }
+  ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (t) {
+    window.addEventListener(t, stopGlide, { passive: true });
+  });
+  function glideTo(y) {
+    stopGlide();
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var from = window.pageYOffset;
+    var to = Math.max(0, Math.min(max, Math.round(y)));
+    var dist = to - from;
+    if (reduceMotion || Math.abs(dist) < 2) {
+      window.scrollTo({ top: to, behavior: "instant" });
+      return;
+    }
+    var dur = Math.min(1500, Math.max(700, 500 + Math.abs(dist) * 0.35));
+    var start = null;
+    var ease = function (t) {
+      return (1 - Math.cos(Math.PI * t)) / 2; // ease-in-out sine: softest peak
+    };
+    var step = function (now) {
+      if (start === null) start = now;
+      var t = Math.min(1, (now - start) / dur);
+      // "instant" bypasses html { scroll-behavior: smooth }, which would
+      // otherwise animate every frame's jump on top of ours.
+      window.scrollTo({ top: from + dist * ease(t), behavior: "instant" });
+      glideRaf = t < 1 ? requestAnimationFrame(step) : 0;
+    };
+    glideRaf = requestAnimationFrame(step);
+  }
+  function glideTarget(el) {
+    // Contact is the last section on the front page. On DESKTOP it's sized to
+    // sit with the footer in one viewport, so landing on its top seam also
+    // brings the whole footer into view. Aim at the SEAM, not the document
+    // bottom: on a viewport too short to hold contact + footer the document
+    // bottom overshoots and cuts the section's own top off. Everything else
+    // honours the CSS scroll-margin-top (clears the sticky topbar on mobile).
+    if (el.id === "contact" && window.innerWidth > 1024) return sectionTop(el);
+    var margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    return sectionTop(el) - margin;
+  }
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest("a[href*='#']");
+    if (!a || a.target === "_blank") return;
+    var url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || url.pathname !== location.pathname || url.search !== location.search) return;
+    var id = decodeURIComponent(url.hash.slice(1));
+    var el = id && document.getElementById(id);
+    // Only the front page's own sections; skip-link, drawers etc. keep their
+    // native behaviour.
+    if (!el || !(el.id === "home" || el.classList.contains("section")) || el.tagName !== "SECTION") return;
+    e.preventDefault();
+    if (history.replaceState) history.replaceState(null, "", "#" + id);
+    glideTo(glideTarget(el));
   });
 
   /* Deep-link to #contact (e.g. coming from a post page) — land on the
@@ -333,18 +379,32 @@
     document.querySelectorAll(".reveal")
   );
 
-  function show(el) {
+  function show(el, delay) {
+    if (delay) el.style.setProperty("--reveal-delay", delay + "s");
     el.classList.add("in");
   }
+  // Once the slide finishes, let go of the GPU layer so text renders crisp.
+  reveals.forEach(function (el) {
+    el.addEventListener("transitionend", function (e) {
+      if (e.target === el && e.propertyName === "transform") {
+        el.classList.add("is-settled");
+        el.style.removeProperty("--reveal-delay");
+      }
+    });
+  });
 
   if (reduceMotion || !("IntersectionObserver" in window)) {
     reveals.forEach(show);
   } else {
     var revObs = new IntersectionObserver(
       function (entries, obs) {
+        // Blocks entering in the same frame follow each other in a short,
+        // even cascade instead of popping in at once.
+        var n = 0;
         entries.forEach(function (entry) {
           if (entry.isIntersecting) {
-            show(entry.target);
+            show(entry.target, Math.min(n, 3) * 0.12);
+            n++;
             obs.unobserve(entry.target);
           }
         });
