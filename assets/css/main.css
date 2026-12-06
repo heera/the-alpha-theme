@@ -3959,17 +3959,25 @@ body.single .page-title {
 
 /* Content column cap — every page with the sidebar grid (posts, the blog
    index, category/tag/author archives, search), so the column is the same
-   width going from a listing into a post. The post and the sidebar stay
-   together at their normal gap and are centred as one group: the grid and
-   the page head share one max width (column cap + gap + sidebar + padding),
-   so any spare width goes to the outer edges, never between the post and
-   its sidebar (his pick, 2026-12-06; it used to centre the column alone,
-   which pulled them ~180px apart on a 1920 screen). Focus mode has its own
-   720px layout. */
+   width going from a listing into a post. The column sits centred between
+   the left nav and the sidebar, so the space either side of it is always
+   equal (kept over a "post + sidebar as one group" layout, 2026-12-06: he
+   prefers the post framed by matching gaps): the left padding takes the
+   column↔sidebar gap's value, and whatever the cap frees is split by
+   margin-inline:auto. Where the screen is too narrow to reach the cap, the
+   column simply fills its track. The page head can't see the column's margin, so it
+   recomputes the same offset from the width both boxes share
+   (min(100%, maxw-wide)) to keep the breadcrumb/title starting where the
+   column does. Focus mode has its own 720px layout. */
 @media (min-width: 1360px) {
-  body:not(.reading-focus) .content-grid:has(> .blog-aside),
+  body:not(.reading-focus) .content-grid:has(> .blog-aside) { padding-left: var(--col-gap); }
+  body:not(.reading-focus) .content-grid:has(> .blog-aside) > :not(.blog-aside) {
+    width: 100%;
+    max-width: var(--col-maxw);
+    margin-inline: auto;
+  }
   body:not(.reading-focus):has(.content-grid > .blog-aside) .page-head .wrap {
-    max-width: calc(var(--col-maxw) + var(--col-gap) + var(--aside-w) + 2 * var(--col-pad));
+    padding-left: calc(var(--col-gap) + max(0px, (min(100%, var(--maxw-wide)) - 2 * var(--col-gap) - var(--col-pad) - var(--aside-w) - var(--col-maxw)) / 2));
   }
   /* The standfirst ends where the post column does, in line with the posts'
      images: the wrap starts where the column does, and the column is the
