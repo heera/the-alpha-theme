@@ -1353,12 +1353,19 @@
       aside.style.position = "";
       aside.style.top = "";
     };
+    // Only while the column sits BESIDE the post. Where the layout stacks it
+    // under the post (narrow windows), pinning offsets it by the whole post's
+    // height and shoves it past the footer, leaving a blank band.
+    var beside = function () {
+      var first = aside.parentElement.firstElementChild;
+      return first !== aside && aside.getBoundingClientRect().left > first.getBoundingClientRect().left + 1;
+    };
     var update = function () {
       ticking = false;
       var y = window.pageYOffset;
       var down = y > lastY;
       lastY = y;
-      if (!tall()) { if (aside.style.position) release(); return; }
+      if (!beside() || !tall()) { if (aside.style.position) release(); return; }
       var gap = offset();
       var rect = aside.getBoundingClientRect();
       var parentTop = aside.parentElement.getBoundingClientRect().top;

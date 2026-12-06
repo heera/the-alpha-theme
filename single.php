@@ -18,13 +18,9 @@ while ( have_posts() ) :
 	?>
 <div class="page-head">
 	<div class="wrap">
-		<p class="breadcrumb">
-			<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Home', 'the-alpha' ); ?></a> /
-			<a href="<?php echo esc_url( the_alpha_page_url( 'blog' ) ); ?>"><?php esc_html_e( 'Blog', 'the-alpha' ); ?></a>
-		</p>
+		<?php the_alpha_breadcrumb( array( the_alpha_crumb_blog() ) ); ?>
 		<h1 class="page-title"><?php the_title(); ?></h1>
 		<div style="margin-top:1rem;"><?php the_alpha_post_meta_single(); ?></div>
-		<hr class="page-head__rule" aria-hidden="true">
 	</div>
 </div>
 

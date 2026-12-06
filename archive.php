@@ -20,7 +20,7 @@ get_header();
 			$ta_count    = count_user_posts( $ta_author->ID, 'post', true );
 			$ta_photo_id = (int) get_theme_mod( 'the_alpha_author_card_photo', 0 );
 			?>
-			<p class="breadcrumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Home', 'the-alpha' ); ?></a> / <?php esc_html_e( 'Author', 'the-alpha' ); ?></p>
+			<?php the_alpha_breadcrumb( array( the_alpha_crumb_blog(), array( $ta_author->display_name ) ) ); ?>
 			<div class="author-card<?php echo $ta_photo_id ? '' : ' author-card--default-photo'; ?>">
 				<div class="author-card__media">
 					<?php if ( $ta_photo_id ) : ?>
@@ -62,12 +62,12 @@ get_header();
 				</div>
 			</div>
 		<?php else : ?>
-			<p class="breadcrumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Home', 'the-alpha' ); ?></a> / <?php esc_html_e( 'Archive', 'the-alpha' ); ?></p>
+			<?php the_alpha_breadcrumb( array( the_alpha_crumb_blog(), array( the_alpha_archive_crumb_label() ) ) ); ?>
 			<h1 class="page-title"><?php echo wp_kses_post( get_the_archive_title() ); ?></h1>
 			<?php
 			$ta_desc = get_the_archive_description();
 			if ( $ta_desc ) {
-				echo '<div class="lede" style="margin-top:1rem;">' . wp_kses_post( $ta_desc ) . '</div>';
+				echo '<div class="lede page-lede">' . wp_kses_post( $ta_desc ) . '</div>';
 			}
 			?>
 		<?php endif; ?>

@@ -16,7 +16,7 @@ while ( have_posts() ) :
 	?>
 <div class="page-head">
 	<div class="wrap">
-		<p class="breadcrumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Home', 'the-alpha' ); ?></a> / <?php the_title(); ?></p>
+		<?php the_alpha_breadcrumb( array( array( get_the_title() ) ) ); ?>
 		<h1 class="page-title"><?php the_title(); ?></h1>
 	</div>
 </div>

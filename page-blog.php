@@ -24,7 +24,7 @@ $ta_q     = new WP_Query( array(
 ?>
 <div class="page-head page-head--bare">
 	<div class="wrap">
-		<p class="breadcrumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Home', 'the-alpha' ); ?></a> / <?php esc_html_e( 'Blog', 'the-alpha' ); ?></p>
+		<?php the_alpha_breadcrumb( array( array( __( 'Blog', 'the-alpha' ) ) ) ); ?>
 		<h1 class="page-title screen-reader-text"><?php the_title(); ?></h1>
 		<?php if ( get_the_content() ) : ?>
 			<div class="lede" style="margin-top:1rem;"><?php the_content(); ?></div>

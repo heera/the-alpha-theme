@@ -27,6 +27,59 @@ function the_alpha_page_url( $path ) {
 }
 
 /**
+ * The breadcrumb at the top of every inner page: Home, then the given trail.
+ *
+ * A real <nav> list, so screen readers announce it as navigation and the
+ * current page is marked. An item without a URL is the page you are on; the
+ * "/" between items is drawn by CSS, so it is never read aloud.
+ *
+ * @param array $trail Items after Home: array( label, url ) pairs; url may be
+ *                     '' for the current page.
+ */
+function the_alpha_breadcrumb( array $trail = array() ) {
+	$items = array_merge(
+		array( array( __( 'Home', 'the-alpha' ), home_url( '/' ) ) ),
+		$trail
+	);
+	echo '<nav class="breadcrumb" aria-label="' . esc_attr__( 'Breadcrumb', 'the-alpha' ) . '"><ol class="breadcrumb__list">';
+	foreach ( $items as $item ) {
+		list( $label, $url ) = array_pad( $item, 2, '' );
+		if ( $url ) {
+			echo '<li><a href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a></li>';
+		} else {
+			echo '<li aria-current="page">' . esc_html( $label ) . '</li>';
+		}
+	}
+	echo '</ol></nav>';
+}
+
+/**
+ * The linked "Blog" crumb: the way back to the full post list from a post, an
+ * archive or a search (the nav's Blog item goes to the homepage section).
+ *
+ * @return array A the_alpha_breadcrumb() item.
+ */
+function the_alpha_crumb_blog() {
+	return array( __( 'Blog', 'the-alpha' ), the_alpha_page_url( 'blog' ) );
+}
+
+/**
+ * The name of the current archive for its breadcrumb: the term, author or
+ * date alone, without the "Category:" style prefix the page title carries.
+ *
+ * @return string
+ */
+function the_alpha_archive_crumb_label() {
+	if ( is_category() || is_tag() || is_tax() ) {
+		return single_term_title( '', false );
+	}
+	add_filter( 'get_the_archive_title_prefix', '__return_empty_string' );
+	$label = wp_strip_all_tags( get_the_archive_title() );
+	remove_filter( 'get_the_archive_title_prefix', '__return_empty_string' );
+	return $label;
+}
+
+/**
  * Where the footer drawer reads a page's content from: its REST address.
  *
  * The drawer used to fetch the page's own URL as HTML. That breaks for /terms:
