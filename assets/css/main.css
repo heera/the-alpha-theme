@@ -16,7 +16,7 @@
   --accent-grad: linear-gradient(115deg, #66cdb9 0%, #8b7cff 100%);
 
   --sidebar-w: clamp(360px, 23vw, 400px); /* 400 on large screens; narrows on laptops to give content more room */
-  --aside-w: 384px;
+  --aside-w: 400px; /* 384 → 400 (2026-12-06): the longest "Recent writing" title fits on one line */
   --maxw: 1180px;
   --maxw-wide: 1600px;
   /* Listing + single post heading size (kept in sync) */
