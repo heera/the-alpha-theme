@@ -20,6 +20,7 @@ get_header();
 			echo esc_html( $ta_posts_page ? get_the_title( $ta_posts_page ) : __( 'Blog', 'the-alpha' ) );
 			?>
 		</h1>
+		<?php the_alpha_blog_lede( $ta_posts_page ); ?>
 	</div>
 </div>
 

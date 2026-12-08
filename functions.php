@@ -104,6 +104,10 @@ function the_alpha_setup() {
 	// `.entry__cover` / `.post-row__media` rules in main.css.
 	add_image_size( 'the_alpha_banner', 1600, 9999, false );
 
+	// Pages get an Excerpt box: the Blog page's excerpt is the short
+	// description under the Blog breadcrumb (see the_alpha_blog_lede()).
+	add_post_type_support( 'page', 'excerpt' );
+
 	register_nav_menus( array(
 		'primary' => __( 'Primary (single-page sections)', 'the-alpha' ),
 	) );

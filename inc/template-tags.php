@@ -27,6 +27,23 @@ function the_alpha_page_url( $path ) {
 }
 
 /**
+ * The short description under the Blog breadcrumb, in the same standfirst as
+ * a category's description.
+ *
+ * Reads the Blog page's Excerpt (Pages > Blog > Excerpt), so it can be changed
+ * in wp-admin; falls back to a default line while the excerpt is empty.
+ *
+ * @param int $page_id The Blog page's ID, or 0 if there is none.
+ */
+function the_alpha_blog_lede( $page_id = 0 ) {
+	$text = $page_id ? trim( (string) get_post_field( 'post_excerpt', $page_id ) ) : '';
+	if ( '' === $text ) {
+		$text = __( 'This is where I write about building software, working with AI, and the lessons I pick up along the way. And sometimes about perfumes, my other love.', 'the-alpha' );
+	}
+	echo '<p class="lede page-lede">' . esc_html( $text ) . '</p>';
+}
+
+/**
  * The breadcrumb at the top of every inner page: Home, then the given trail.
  *
  * A real <nav> list, so screen readers announce it as navigation and the
