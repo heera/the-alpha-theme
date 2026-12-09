@@ -1014,16 +1014,13 @@ h1, h2, h3, h4 {
   display: flex;
   flex-direction: column;
   gap: 0;
-  /* Top rule so the list is framed rather than cut off: every li carries a
-     border-bottom, which left a rule under the last item and none above the
-     first. Inset lip mirrors the li's outset one, keeping the letterpress
-     direction consistent (dark line, light edge below it). */
+  /* Rules sit BETWEEN items only: none above the first, none below the last.
+     The space around the list (medallion above, sidebar foot below) does the
+     separating, so the rules read as dividers, not a frame. */
+}
+.nav__list li + li {
   border-top: 1px solid var(--rule-ink);
   box-shadow: inset 0 1px 0 var(--rule-lip);
-}
-.nav__list li {
-  border-bottom: 1px solid var(--rule-ink);
-  box-shadow: 0 1px 0 var(--rule-lip);
 }
 .nav__link {
   position: relative;
