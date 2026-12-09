@@ -2362,8 +2362,9 @@ h1, h2, h3, h4 {
   /* ⭐ HIS CALL, 2026-12-09: the quote sits on the LEFT, under the prose
      (it used to anchor bottom-right, in the ember corner).
      2026-12-09: gap above it halved (was clamp(1.2rem, 0.6rem + 1vw, 2rem)
-     plus 0.6rem top padding on the quote, ~59px; now ~28px). */
-  margin-top: clamp(0.4rem, 0.2rem + 0.4vw, 0.7rem);
+     plus 0.6rem top padding on the quote, ~59px; then ~28px, then nudged
+     back up a little at his request). */
+  margin-top: clamp(0.8rem, 0.5rem + 0.6vw, 1.2rem);
   display: flex;
   justify-content: flex-start;
 }
