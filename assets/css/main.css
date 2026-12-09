@@ -2360,8 +2360,10 @@ h1, h2, h3, h4 {
 }
 .frag__media {
   /* ⭐ HIS CALL, 2026-12-09: the quote sits on the LEFT, under the prose
-     (it used to anchor bottom-right, in the ember corner). */
-  margin-top: clamp(1.2rem, 0.6rem + 1vw, 2rem);
+     (it used to anchor bottom-right, in the ember corner).
+     2026-12-09: gap above it halved (was clamp(1.2rem, 0.6rem + 1vw, 2rem)
+     plus 0.6rem top padding on the quote, ~59px; now ~28px). */
+  margin-top: clamp(0.4rem, 0.2rem + 0.4vw, 0.7rem);
   display: flex;
   justify-content: flex-start;
 }
@@ -2376,7 +2378,7 @@ h1, h2, h3, h4 {
      flush with the prose above and the opening mark HANGS in the margin to
      its left, on the first line. Rejected: mark inline before the first word,
      mark above the text, accent bar, watermark, dash lead-in. */
-  padding: 0.6rem 0 0.9rem 0;
+  padding: 0 0 0.9rem 0;
   font-family: var(--font-brand);
   /* ⭐ HIS CALL, 2026-12-02: smaller and quieter (was clamp(1.25rem, 0.95rem
      + 1vw, 1.7rem), --ink, with an ember glow) so it stops competing with the
@@ -2392,7 +2394,7 @@ h1, h2, h3, h4 {
   content: "\201C";
   position: absolute;
   left: -0.62em;
-  top: 0.52rem;
+  top: -0.08rem; /* follows the 0.6rem top padding removed above */
   font-family: var(--font-brand);
   font-size: 1.9em;
   font-style: italic;
