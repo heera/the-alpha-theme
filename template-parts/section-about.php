@@ -145,7 +145,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<p class="eyebrow"><?php esc_html_e( 'Passion', 'the-alpha' ); ?></p>
 				<h2 class="section-heading"><?php esc_html_e( 'Where scent meets architecture', 'the-alpha' ); ?></h2>
 				<p class="lede">
-					<?php esc_html_e( 'Fragrance became another form of architecture for me — built not with frameworks and servers, but with smoke, wood, resin, and memory. What started in childhood, sparked by my father, became a long-running ritual: burning bakhoor, layering oils, returning to the same notes the way I return to the same systems.', 'the-alpha' ); ?>
+					<?php
+					// "to the same" is joined with non-breaking spaces (his call, 2026-12-09)
+					// so a line never ends on "returning to the".
+					?>
+					<?php esc_html_e( 'Fragrance became another form of architecture for me — built not with frameworks and servers, but with smoke, wood, resin, and memory. What started in childhood, sparked by my father, became a long-running ritual: burning bakhoor, layering oils, returning to the same notes the way I return to the same systems.', 'the-alpha' ); ?>
 				</p>
 				<p class="lede" style="margin-top:1rem;">
 					<?php
@@ -153,13 +157,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 					foreach ( array( 'Patchouli', 'Vanilla', 'Leather', 'Wood', 'Tobacco', 'Oud', 'Whiskey' ) as $note ) {
 						echo '<span class="chip">' . esc_html( $note ) . '</span>';
 					}
-					echo esc_html__( ' — layered with incense, drifting smoke, and the kind of resin that hangs in a room long after you leave it.', 'the-alpha' );
+					// The dash stays on "Whiskey" (non-breaking space) and "layered…"
+					// starts the next line (his call, 2026-12-09).
+					echo ' —<br>' . esc_html__( 'layered with incense, drifting smoke, and the kind of resin that hangs in a room long after you leave it.', 'the-alpha' );
 					// Fragrantica woven into the fragrance prose (not the About
 					// "Find me" developer-identity grid). Worded as a presence —
 					// the public wardrobe there isn't kept current.
 					printf(
+						// Starts on its own line (his call, 2026-12-09).
 						/* translators: %s: linked "Fragrantica" profile. */
-						' ' . wp_kses( __( 'You&rsquo;ll also find me over on %s.', 'the-alpha' ), array() ),
+						'<br>' . wp_kses( __( 'You&rsquo;ll also find me over on %s.', 'the-alpha' ), array() ),
 						'<a class="frag__profile-link" href="' . esc_url( 'https://www.fragrantica.com/member/1374163' ) . '" target="_blank" rel="me noopener">' . esc_html__( 'Fragrantica', 'the-alpha' ) . '</a>'
 					);
 					?>

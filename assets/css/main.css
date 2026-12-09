@@ -2359,22 +2359,24 @@ h1, h2, h3, h4 {
   margin-top: clamp(1.4rem, 0.8rem + 1.6vw, 2.4rem);
 }
 .frag__media {
-  /* Quote anchors to the bottom-right of the section, sitting inside the
-     ember glow that originates from the same corner. */
+  /* ⭐ HIS CALL, 2026-12-09: the quote sits on the LEFT, under the prose
+     (it used to anchor bottom-right, in the ember corner). */
   margin-top: clamp(1.2rem, 0.6rem + 1vw, 2rem);
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
 }
 .frag__quote {
   /* Editorial pull-quote in the brand serif italic. Box sizes snugly to
-     its text and anchors to the right of .frag__media via the parent's
-     flex-end — that keeps the oversized opening glyph sitting flush
-     against the first letter instead of stranded at the left of a
-     stretched box. Hairline trails beneath, fading like dissipating scent. */
+     its text and anchors to the left of .frag__media via the parent's
+     flex-start. Hairline trails beneath, fading like dissipating scent. */
   position: relative;
   max-width: 100%;
   margin: 0;
-  padding: 0.6rem 0 0.9rem 2.6rem;
+  /* ⭐ HIS CALL, 2026-12-09 (option "B" of four, flipped live): the text is
+     flush with the prose above and the opening mark HANGS in the margin to
+     its left, on the first line. Rejected: mark inline before the first word,
+     mark above the text, accent bar, watermark, dash lead-in. */
+  padding: 0.6rem 0 0.9rem 0;
   font-family: var(--font-brand);
   /* ⭐ HIS CALL, 2026-12-02: smaller and quieter (was clamp(1.25rem, 0.95rem
      + 1vw, 1.7rem), --ink, with an ember glow) so it stops competing with the
@@ -2389,15 +2391,15 @@ h1, h2, h3, h4 {
 .frag__quote::before {
   content: "\201C";
   position: absolute;
-  left: 0;
-  top: -0.15em;
+  left: -0.62em;
+  top: 0.52rem;
   font-family: var(--font-brand);
-  font-size: 2.2em;
+  font-size: 1.9em;
   font-style: italic;
   font-weight: 400;
-  line-height: 0.75;
+  line-height: 1;
   color: var(--accent);
-  opacity: 0.4;
+  opacity: 0.55;
   pointer-events: none;
 }
 .frag__quote::after {
@@ -2405,8 +2407,8 @@ h1, h2, h3, h4 {
   display: block;
   width: 84px;
   height: 1px;
-  margin: 0.85rem 0 0 auto;
-  background: linear-gradient(to left, var(--accent), transparent);
+  margin: 0.85rem 0 0;
+  background: linear-gradient(to right, var(--accent), transparent);
   opacity: 0.65;
 }
 /* The trailing hairline sits over the bakhoor photo, and which tone reads
@@ -2424,7 +2426,7 @@ h1, h2, h3, h4 {
 [data-theme="light"] .frag__quote::after {
   opacity: 1;
   height: 2px;
-  background: linear-gradient(to left, var(--accent), transparent);
+  background: linear-gradient(to right, var(--accent), transparent);
 }
 /* Frag paragraphs run wider than the 60ch body default so they wrap into fewer
    lines, but capped at ~100ch (Heera's call, 2026-08-26) — the measure is set by
@@ -2496,6 +2498,10 @@ h1, h2, h3, h4 {
   content: ", ";
   font-family: var(--font-body);
   font-weight: 400;
+  /* The chip itself is nowrap, which made this space unbreakable too and glued
+     all seven notes into one block that could only drop to a line of its own.
+     Wrapping here lets the list break between notes like ordinary text. */
+  white-space: normal;
 }
 
 /* ----- Blog cards --------------------------------------------------------- */
