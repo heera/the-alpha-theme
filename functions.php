@@ -1037,6 +1037,23 @@ function the_alpha_excerpt_more() {
 add_filter( 'excerpt_more', 'the_alpha_excerpt_more' );
 
 /**
+ * Turn off core's random-content redirect (/random/, WP 7.2+).
+ *
+ * Core adds rewrite rules for it, so the rules must be flushed once after
+ * this change. The option below does that on the first load after deploy.
+ */
+add_filter( 'wp_enable_random_content_redirect', '__return_false' );
+
+function the_alpha_flush_rules_once() {
+	if ( get_option( 'the_alpha_random_redirect_off' ) ) {
+		return;
+	}
+	flush_rewrite_rules( false );
+	update_option( 'the_alpha_random_redirect_off', 1, false );
+}
+add_action( 'init', 'the_alpha_flush_rules_once', 99 );
+
+/**
  * Add a tidy class to the body so CSS can target the single-page front.
  */
 function the_alpha_body_classes( $classes ) {
