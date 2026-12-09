@@ -2553,6 +2553,24 @@ h1, h2, h3, h4 {
 @container blog-column (width >= 888px) {
   #blog .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+/* ⭐ HIS CALL, 2026-12-09 (variant A of two, picked from shots at 1470x830):
+   on 13-inch laptops the three cards ran ~300px wide, the meta wrapped to two
+   lines and the body grew to ~305px, so theme.js trimmed the photo to a
+   110-158px strip. Across the narrow end of the three-card range the body is
+   tightened instead (meta fits one line, excerpt clamped to three lines,
+   a little less padding), which hands the photo back ~185px. Wide screens
+   (cards ~350px+) and the two-card / phone layouts are untouched. The meta
+   still wraps between items, so a long category can never overflow. */
+@container blog-column (888px <= width < 1100px) {
+  #blog .card__body { padding: 1.15rem 1.1rem 1.3rem; }
+  #blog .card .post-meta { gap: 0.3rem; letter-spacing: 0; font-size: 0.66rem; }
+  #blog .card__excerpt {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
 /* (width:100% above matters: #blog is a flex column and .wrap's auto inline
    margins shrink it to its content, which inline-size containment makes 0.) */
 /* !important: the heading block's 2.4rem gap is an inline style. */
