@@ -692,12 +692,12 @@ h1, h2, h3, h4 {
 /* ⭐ HIS CALL, 2026-11-26: the rail moves off #24292f onto dark's --rail, so it
    now sits UNDER the page and matches the footer, like light. */
 [data-theme="dark"] .sidebar { background: var(--rail); }
-/* 2026-11-26, trial: on the darker teal rail the nav's letterpress rules (tuned
-   for the old #24292f rail) read as heavy black grooves, and the blue-grey
-   right edge read as a seam between rail and page. Rules softened to about
-   half, edge hidden — the rail/page colour step marks the boundary alone. */
+/* 2026-11-26, trial: the blue-grey right edge read as a seam between rail and
+   page, so it is hidden — the rail/page colour step marks the boundary alone.
+   ⭐ HIS CALL, 2026-12-14: the nav rules were softened to rgba(0,0,0,.32) here
+   too; he compared side by side and wants the full-strength letterpress back
+   (global --rule-ink .62 + lip), so the softening is gone. */
 [data-theme="dark"] .sidebar {
-  --rule-ink: rgba(0, 0, 0, 0.32);
   border-right-color: transparent;
 }
 /* ⭐ HIS CALL, 2026-08-19, revalued 2026-09-04. Light's half of the same move,
