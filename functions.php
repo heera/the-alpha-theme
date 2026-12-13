@@ -123,6 +123,22 @@ function the_alpha_content_width() {
 add_action( 'after_setup_theme', 'the_alpha_content_width', 0 );
 
 /**
+ * "Note" style for the Quote block: the same accent rule and italic as a
+ * pull quote, but at body size, for a longer aside (two paragraphs or so)
+ * that should stand out without shouting. Pick it in the block's Styles panel.
+ */
+function the_alpha_block_styles() {
+	register_block_style(
+		'core/quote',
+		array(
+			'name'  => 'note',
+			'label' => __( 'Note', 'the-alpha' ),
+		)
+	);
+}
+add_action( 'init', 'the_alpha_block_styles' );
+
+/**
  * Blog sidebar widget area (used on the blog/archive/single views).
  */
 function the_alpha_widgets_init() {

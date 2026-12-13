@@ -4276,6 +4276,11 @@ body.single .prose { max-width: none; margin-inline: 0; }
    Space them here, a little tighter than body paragraphs so a multi-line pull
    quote still reads as one unit rather than two separate blocks. */
 .prose blockquote > * + * { margin-top: 0.9rem; }
+/* Quote block "Note" style (registered in functions.php): a longer aside keeps
+   the rule and the italic but drops to body size, so two paragraphs read as a
+   quiet note rather than a heavy pull quote. The editor's quote is already
+   body size, so editor.css needs no twin. */
+.prose blockquote.is-style-note { font-size: inherit; }
 
 /* Highlighted phrase — the browser's default <mark> is a flat yellow that
    belongs to no theme here, so the background goes and the accent does the
