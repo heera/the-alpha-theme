@@ -1186,6 +1186,10 @@ h1, h2, h3, h4 {
 /* #9b9b9b clears AA on the dark bg (~8:1) but only hits ~2.5:1 on the cream
    light bg. Darken just for light mode to reach AA (~4.6:1) while keeping the
    same soft, thin-weight look. */
+/* One element per line (not <br>), so each line can be targeted on its own.
+   Block spans keep the paragraph's 2.2 line-height, so the lines sit exactly
+   where the <br> version put them. */
+.colophon-mini__line { display: block; }
 [data-theme="light"] .colophon-mini { color: var(--ink-dim); }
 /* Match the dim colophon tone, but keep a faint underline so the one link
    still signals it's clickable; the underline lifts to the accent on hover. */
