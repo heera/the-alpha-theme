@@ -4012,6 +4012,13 @@ body.page .page-title {
   letter-spacing: -0.01em;
   margin: 0.5rem 0 0;
 }
+/* The Technology list lives on the Blog page (body.page) but stands in for a
+   category archive, so its heading keeps the archive size. */
+body.page .page-title--archive {
+  font-size: var(--title-list);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
 /* Fill the reading column on static pages; the Blog listing intro keeps the
    base 60ch measure so it stays readable under the now-full-width header. */
 body.page:has(.content-grid--narrow, .content-grid--single) .lede { max-width: none; }

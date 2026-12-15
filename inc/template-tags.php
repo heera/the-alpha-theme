@@ -722,7 +722,7 @@ function the_alpha_tech_url() {
 
 /** The Technology list's heading and standfirst, shared by both Blog templates. */
 function the_alpha_tech_head() {
-	echo '<h1 class="page-title">' . esc_html__( 'Category: Technology', 'the-alpha' ) . '</h1>';
+	echo '<h1 class="page-title page-title--archive">' . esc_html__( 'Category: Technology', 'the-alpha' ) . '</h1>';
 	echo '<div class="lede page-lede"><p>' . esc_html( the_alpha_tech_description() ) . '</p></div>';
 }
 
