@@ -2804,6 +2804,41 @@ h1, h2, h3, h4 {
 
 .section__cta { margin-top: 2.6rem; text-align: center; }
 
+/* Blog section: "View all posts" is the one button; under it two quiet text
+   links (Software, Fragrance) in the button's own mono caps, smaller and in
+   --ink-soft, so the row reads as one group with a clear main action. */
+.blog-cta__topics {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.6rem 0.9rem;
+  margin-top: 1rem;
+}
+.blog-cta__topic {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  /* Tall invisible tap area (~40px) that the negative margin takes back, so
+     the row looks the same but is easy to hit with a thumb. */
+  padding: 0.8rem 0.1rem;
+  margin-block: -0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color var(--t-fast);
+}
+/* Dark: --ink-soft at this small size measured 4.5:1 on the section ground,
+   the bare minimum. Halfway to --ink lifts it to ~5.5:1. */
+[data-theme="dark"] .blog-cta__topic { color: color-mix(in srgb, var(--ink-soft) 50%, var(--ink)); }
+.blog-cta__topic:hover,
+.blog-cta__topic:focus-visible,
+[data-theme="dark"] .blog-cta__topic:hover,
+[data-theme="dark"] .blog-cta__topic:focus-visible { color: var(--accent); }
+.blog-cta__icon { width: 13px; height: 13px; flex: none; }
+
 /* Section titles — uniform uppercase editorial scale */
 #blog .section-heading,
 #contact .section-heading {

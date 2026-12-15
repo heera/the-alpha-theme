@@ -13,7 +13,13 @@ get_header();
 ?>
 <div class="page-head page-head--bare">
 	<div class="wrap">
-		<?php the_alpha_breadcrumb( array( array( __( 'Blog', 'the-alpha' ) ) ) ); ?>
+		<?php
+		if ( 'software' === the_alpha_blog_topic() ) {
+			the_alpha_breadcrumb( array( the_alpha_crumb_blog(), array( __( 'Software', 'the-alpha' ) ) ) );
+		} else {
+			the_alpha_breadcrumb( array( array( __( 'Blog', 'the-alpha' ) ) ) );
+		}
+		?>
 		<h1 class="page-title screen-reader-text">
 			<?php
 			$ta_posts_page = (int) get_option( 'page_for_posts' );

@@ -502,16 +502,25 @@
      button without scrolling. When the two cards sit side by side and the
      band would run past the bottom of the screen, trim the card images
      (never below 110px) by exactly the overflow. Tall screens keep 16:10.
-     Phones (cards stacked) are left alone: no image height fits there. */
+     2026-12-15: the fit now runs to the bottom of the whole CTA block (the
+     Software / Fragrance links under the button), and also covers STACKED
+     cards (iPad Pro 13 upright, sidebar showing, 557px column): there the
+     overflow is shared between the cards, and nothing is trimmed unless each
+     photo can stay at least 180px tall — so phones are still left alone. */
   var blogBand = document.getElementById("blog");
   var blogCards = blogBand && blogBand.querySelector(".cards");
-  var blogBtn = blogBand && blogBand.querySelector(".section__cta .btn");
+  var blogBtn = blogBand && blogBand.querySelector(".section__cta");
   if (blogCards && blogBtn) {
     var fitBlog = function () {
       blogBand.classList.remove("is-fitted");
       var media = blogCards.querySelector(".card__media");
-      var twoUp = getComputedStyle(blogCards).gridTemplateColumns.split(" ").length > 1;
-      if (!media || !twoUp) return;
+      if (!media) return;
+      var cols = getComputedStyle(blogCards).gridTemplateColumns.split(" ").length;
+      var shown = Array.prototype.filter.call(blogCards.children, function (c) {
+        return c.offsetParent !== null;
+      }).length;
+      var rows = Math.max(1, Math.ceil(shown / cols));
+      var floor = rows > 1 ? 180 : 110;
       var bar = document.querySelector(".topbar");
       var barH = bar && getComputedStyle(bar).display !== "none" ? bar.offsetHeight : 0;
       var room = window.innerHeight - barH;
@@ -523,11 +532,13 @@
       // Fitted mode also tightens the heading gap (CSS); measure again with it
       // on and the images still at full height, then trim by what is left.
       var natural = media.offsetHeight;
+      // Stacked cards: only fit when every photo can keep the floor height.
+      if (rows > 1 && natural - Math.ceil(overflow() / rows) < floor) return;
       blogBand.style.setProperty("--card-media-h", natural + "px");
       blogBand.classList.add("is-fitted");
       var over = overflow();
       if (over <= 0) return;
-      blogBand.style.setProperty("--card-media-h", Math.max(110, Math.floor(natural - over - 1)) + "px");
+      blogBand.style.setProperty("--card-media-h", Math.max(floor, Math.floor(natural - Math.ceil(over / rows) - 1)) + "px");
     };
     var fitTimer = null;
     window.addEventListener("resize", function () {

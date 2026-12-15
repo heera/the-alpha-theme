@@ -669,3 +669,35 @@ function the_alpha_ai_badge() {
 
 	echo '<p class="sidebar__ai-badge">' . $badge . '</p>'; // Escaped piecewise above.
 }
+
+/**
+ * The Blog list's topic filter: 'software' when the URL asks for ?topic=software,
+ * else ''. Software is every post outside Perfumery (there is no Software category);
+ * the homepage's "Software" pill links here. Perfumery has its own category page.
+ *
+ * @return string
+ */
+function the_alpha_blog_topic() {
+	if ( ! is_home() || ! isset( $_GET['topic'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		return '';
+	}
+	$topic = sanitize_key( wp_unslash( $_GET['topic'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	return ( 'software' === $topic && get_category_by_slug( 'perfumery' ) ) ? 'software' : '';
+}
+
+/**
+ * Applies ?topic=software to the Blog list's main query: leave Perfumery out.
+ * Pagination keeps the ?topic, since the page links carry the query string.
+ */
+add_action( 'pre_get_posts', function ( $query ) {
+	if ( is_admin() || ! $query->is_main_query() || ! $query->is_home() ) {
+		return;
+	}
+	if ( ! isset( $_GET['topic'] ) || 'software' !== sanitize_key( wp_unslash( $_GET['topic'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		return;
+	}
+	$perfumery = get_category_by_slug( 'perfumery' );
+	if ( $perfumery ) {
+		$query->set( 'category__not_in', array( (int) $perfumery->term_id ) );
+	}
+} );
