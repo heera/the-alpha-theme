@@ -503,7 +503,7 @@
      band would run past the bottom of the screen, trim the card images
      (never below 110px) by exactly the overflow. Tall screens keep 16:10.
      2026-12-15: the fit now runs to the bottom of the whole CTA block (the
-     Software / Fragrance links under the button), and also covers STACKED
+     Technology / Perfumery links under the button), and also covers STACKED
      cards (iPad Pro 13 upright, sidebar showing, 557px column): there the
      overflow is shared between the cards, and nothing is trimmed unless each
      photo can stay at least 180px tall — so phones are still left alone. */

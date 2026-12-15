@@ -638,6 +638,13 @@ function the_alpha_seo() {
 		$url   = home_url( '/?s=' . rawurlencode( get_search_query() ) );
 	}
 
+	// The Technology list (/blog/technology): its own title, address and line.
+	if ( function_exists( 'the_alpha_blog_topic' ) && the_alpha_blog_topic() ) {
+		$title = __( 'Technology', 'the-alpha' );
+		$url   = the_alpha_tech_url();
+		$desc  = the_alpha_tech_description();
+	}
+
 	// The Customizer's "Default share image" is the master switch for the
 	// theme's share-card tags. Set: the theme prints the og:/fb:/twitter: card
 	// block, with this image standing in wherever a page has no image of its

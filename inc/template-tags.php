@@ -671,35 +671,105 @@ function the_alpha_ai_badge() {
 }
 
 /**
- * The Blog list's topic filter: 'software' when the URL asks for ?topic=software,
- * else ''. Software is every post outside Perfumery (there is no Software category);
- * the homepage's "Software" pill links here. Perfumery has its own category page.
+ * The Technology topic: every post outside Perfumery, at /blog/technology.
+ *
+ * There is no Technology category on purpose; the list is "not Perfumery",
+ * so a post only needs the right category if it is a perfume post. The
+ * address is a rewrite onto the Blog page (pagename=blog), which works both
+ * where /blog is the core posts page (index.php, wpftest) and where it is a
+ * plain page using page-blog.php (heera.it). The homepage's "Technology"
+ * link points here; Perfumery has its own category archive.
+ */
+function the_alpha_tech_rewrite() {
+	add_rewrite_tag( '%ta_topic%', '(technology)' );
+	add_rewrite_rule( '^blog/technology/page/([0-9]+)/?$', 'index.php?pagename=blog&ta_topic=technology&paged=$matches[1]', 'top' );
+	add_rewrite_rule( '^blog/technology/?$', 'index.php?pagename=blog&ta_topic=technology', 'top' );
+}
+add_action( 'init', 'the_alpha_tech_rewrite' );
+
+/** Flush the rules once when this version of them first loads. */
+function the_alpha_tech_rewrite_flush() {
+	if ( '1' === get_option( 'the_alpha_tech_rewrite_v' ) ) {
+		return;
+	}
+	flush_rewrite_rules( false );
+	update_option( 'the_alpha_tech_rewrite_v', '1', false );
+}
+add_action( 'init', 'the_alpha_tech_rewrite_flush', 99 );
+
+/**
+ * 'technology' on the Technology list, else ''.
  *
  * @return string
  */
 function the_alpha_blog_topic() {
-	// The Blog list is the core posts page on some installs (index.php) and a
-	// page with the slug "blog" (page-blog.php) on others, heera.it included.
-	if ( ! ( is_home() || is_page( 'blog' ) ) || ! isset( $_GET['topic'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	if ( 'technology' !== get_query_var( 'ta_topic' ) || ! ( is_home() || is_page( 'blog' ) ) ) {
 		return '';
 	}
-	$topic = sanitize_key( wp_unslash( $_GET['topic'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	return ( 'software' === $topic && get_category_by_slug( 'perfumery' ) ) ? 'software' : '';
+	return get_category_by_slug( 'perfumery' ) ? 'technology' : '';
 }
 
 /**
- * Applies ?topic=software to the Blog list's main query: leave Perfumery out.
- * Pagination keeps the ?topic, since the page links carry the query string.
+ * The Technology list's address, page 1.
+ *
+ * @return string
+ */
+function the_alpha_tech_url() {
+	$blog = get_page_by_path( 'blog' );
+	$base = $blog ? get_permalink( $blog ) : home_url( '/blog/' );
+	return user_trailingslashit( trailingslashit( $base ) . 'technology' );
+}
+
+/** The Technology list's heading and standfirst, shared by both Blog templates. */
+function the_alpha_tech_head() {
+	echo '<h1 class="page-title">' . esc_html__( 'Category: Technology', 'the-alpha' ) . '</h1>';
+	echo '<div class="lede page-lede"><p>' . esc_html( the_alpha_tech_description() ) . '</p></div>';
+}
+
+/** @return string The Technology list's description (page standfirst and meta). */
+function the_alpha_tech_description() {
+	return __( 'Notes from a developer’s day job: PHP and WordPress deep dives, AI and agent-web essays, and the tech that shapes how we build and work.', 'the-alpha' );
+}
+
+/**
+ * Leave Perfumery out of the Technology list's main query (posts-page installs;
+ * page-blog.php runs its own query and applies the same rule there).
  */
 add_action( 'pre_get_posts', function ( $query ) {
-	if ( is_admin() || ! $query->is_main_query() || ! $query->is_home() ) {
-		return;
-	}
-	if ( ! isset( $_GET['topic'] ) || 'software' !== sanitize_key( wp_unslash( $_GET['topic'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	if ( is_admin() || ! $query->is_main_query() || 'technology' !== $query->get( 'ta_topic' ) ) {
 		return;
 	}
 	$perfumery = get_category_by_slug( 'perfumery' );
-	if ( $perfumery ) {
+	if ( $perfumery && $query->is_home() ) {
 		$query->set( 'category__not_in', array( (int) $perfumery->term_id ) );
 	}
 } );
+
+/**
+ * The old ?topic=software address (live briefly on 2026-12-15) moves for good
+ * to /blog/technology. And core must not "correct" /blog/technology back to
+ * /blog: the rewrite resolves to the Blog page, whose permalink is /blog.
+ */
+add_action( 'template_redirect', function () {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	if ( isset( $_GET['topic'] ) && 'software' === sanitize_key( wp_unslash( $_GET['topic'] ) ) && ( is_home() || is_page( 'blog' ) ) ) {
+		wp_safe_redirect( the_alpha_tech_url(), 301 );
+		exit;
+	}
+}, 1 );
+add_filter( 'redirect_canonical', function ( $url ) {
+	return 'technology' === get_query_var( 'ta_topic' ) ? false : $url;
+} );
+
+/** <title>: "Technology" in place of the Blog page's own title. */
+add_filter( 'document_title_parts', function ( $parts ) {
+	if ( the_alpha_blog_topic() ) {
+		$parts['title'] = __( 'Technology', 'the-alpha' );
+	}
+	return $parts;
+} );
+
+/** rel=canonical where core prints it (page-blog.php installs): the clean URL. */
+add_filter( 'get_canonical_url', function ( $url ) {
+	return ( $url && the_alpha_blog_topic() ) ? the_alpha_tech_url() : $url;
+}, 20 );

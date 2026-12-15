@@ -11,22 +11,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 get_header();
 ?>
-<div class="page-head page-head--bare">
+<?php $ta_topic = the_alpha_blog_topic(); ?>
+<div class="page-head<?php echo $ta_topic ? '' : ' page-head--bare'; ?>">
 	<div class="wrap">
-		<?php
-		if ( 'software' === the_alpha_blog_topic() ) {
-			the_alpha_breadcrumb( array( the_alpha_crumb_blog(), array( __( 'Software', 'the-alpha' ) ) ) );
-		} else {
-			the_alpha_breadcrumb( array( array( __( 'Blog', 'the-alpha' ) ) ) );
-		}
-		?>
-		<h1 class="page-title screen-reader-text">
-			<?php
-			$ta_posts_page = (int) get_option( 'page_for_posts' );
-			echo esc_html( $ta_posts_page ? get_the_title( $ta_posts_page ) : __( 'Blog', 'the-alpha' ) );
-			?>
-		</h1>
-		<?php the_alpha_blog_lede( $ta_posts_page ); ?>
+		<?php if ( 'technology' === $ta_topic ) : ?>
+			<?php the_alpha_breadcrumb( array( the_alpha_crumb_blog(), array( __( 'Technology', 'the-alpha' ) ) ) ); ?>
+			<?php the_alpha_tech_head(); ?>
+		<?php else : ?>
+			<?php the_alpha_breadcrumb( array( array( __( 'Blog', 'the-alpha' ) ) ) ); ?>
+			<h1 class="page-title screen-reader-text">
+				<?php
+				$ta_posts_page = (int) get_option( 'page_for_posts' );
+				echo esc_html( $ta_posts_page ? get_the_title( $ta_posts_page ) : __( 'Blog', 'the-alpha' ) );
+				?>
+			</h1>
+			<?php the_alpha_blog_lede( $ta_posts_page ); ?>
+		<?php endif; ?>
 	</div>
 </div>
 

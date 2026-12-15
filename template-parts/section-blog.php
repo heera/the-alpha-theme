@@ -40,23 +40,23 @@ $ta_latest = new WP_Query( array(
 			</div>
 
 			<?php
-			// "View all posts" is the one button; under it, two quiet topic links.
-			// Software = every post outside Perfumery (the Blog list's
-			// ?topic=software filter; there is no Software category), Fragrance =
-			// the Perfumery category archive.
+			// "View all posts" is the one button; two quiet topic links branch off
+			// it, left and right, on thin curved lines (CSS, .blog-cta--branched).
+			// Technology = every post outside Perfumery (/blog/technology; there
+			// is no Technology category), Perfumery = its category archive.
 			$ta_perfumery = get_category_by_slug( 'perfumery' );
 			?>
-			<div class="section__cta blog-cta">
-				<a class="btn btn--ghost" href="<?php echo esc_url( $ta_blog_url ); ?>"><?php esc_html_e( 'View all posts', 'the-alpha' ); ?></a>
+			<div class="section__cta blog-cta<?php echo $ta_perfumery ? ' blog-cta--branched' : ''; ?>">
+				<a class="btn btn--ghost blog-cta__main" href="<?php echo esc_url( $ta_blog_url ); ?>"><?php esc_html_e( 'View all posts', 'the-alpha' ); ?></a>
 				<?php if ( $ta_perfumery ) : ?>
 					<nav class="blog-cta__topics" aria-label="<?php esc_attr_e( 'Posts by topic', 'the-alpha' ); ?>">
-						<a class="blog-cta__topic" href="<?php echo esc_url( add_query_arg( 'topic', 'software', $ta_blog_url ) ); ?>">
+						<a class="blog-cta__topic blog-cta__topic--tech" href="<?php echo esc_url( the_alpha_tech_url() ); ?>">
 							<svg class="blog-cta__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="m13.5 5.5-3 13"/></svg>
-							<?php esc_html_e( 'Software', 'the-alpha' ); ?>
+							<?php esc_html_e( 'Technology', 'the-alpha' ); ?>
 						</a>
-						<a class="blog-cta__topic" href="<?php echo esc_url( get_category_link( $ta_perfumery ) ); ?>">
+						<a class="blog-cta__topic blog-cta__topic--perf" href="<?php echo esc_url( get_category_link( $ta_perfumery ) ); ?>">
 							<svg class="blog-cta__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8" y="10.5" width="8" height="9.5" rx="2.2"/><path d="M10.5 10.5V8h3v2.5"/><rect x="10" y="5" width="4" height="3" rx="0.8"/><path d="M16.5 5.5h2M16.8 8h2.2"/></svg>
-							<?php esc_html_e( 'Fragrance', 'the-alpha' ); ?>
+							<?php esc_html_e( 'Perfumery', 'the-alpha' ); ?>
 						</a>
 					</nav>
 				<?php endif; ?>
