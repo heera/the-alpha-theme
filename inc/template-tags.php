@@ -817,6 +817,41 @@ add_action( 'template_redirect', function () {
 		exit;
 	}
 }, 1 );
+/**
+ * Page N past the end of a Blog-page list is "not found", as on any archive.
+ * Only installs where /blog is a plain page (page-blog.php, heera.it) need
+ * this: there the main query is
+ * the Blog page itself and the list is a second query, so core never sees
+ * an empty page. Posts-page installs (index.php) already 404 through core.
+ */
+add_action( 'template_redirect', function () {
+	global $wp_query;
+	$paged = max( (int) get_query_var( 'paged' ), (int) get_query_var( 'page' ) );
+	if ( $paged < 2 || ! is_page( 'blog' ) ) {
+		return;
+	}
+	$topic = the_alpha_blog_topic();
+	$args  = array(
+		'post_type'      => 'post',
+		'post_status'    => 'publish',
+		'posts_per_page' => (int) get_option( 'posts_per_page' ),
+		'paged'          => $paged,
+		'fields'         => 'ids',
+		'no_found_rows'  => true,
+	);
+	if ( $topic ) {
+		$args = array_merge( $args, the_alpha_topic_query_args( $topic ) );
+	}
+	if ( ! ( new WP_Query( $args ) )->have_posts() ) {
+		$wp_query->set_404();
+		status_header( 404 );
+		nocache_headers();
+		// Core would "correct" the address to /blog; a page past the end
+		// is simply not there.
+		remove_action( 'template_redirect', 'redirect_canonical' );
+	}
+}, 5 );
+
 add_filter( 'redirect_canonical', function ( $url ) {
 	return the_alpha_blog_topic() ? false : $url;
 } );
