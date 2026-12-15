@@ -15,16 +15,28 @@ if ( ! defined( 'ABSPATH' ) ) {
 get_header();
 
 $ta_paged = max( 1, (int) get_query_var( 'paged' ), (int) get_query_var( 'page' ) );
-$ta_q     = new WP_Query( array(
+$ta_args  = array(
 	'post_type'      => 'post',
 	'post_status'    => 'publish',
 	'posts_per_page' => (int) get_option( 'posts_per_page' ),
 	'paged'          => $ta_paged,
-) );
+);
+// ?topic=software: every post outside Perfumery (see the_alpha_blog_topic()).
+$ta_topic = the_alpha_blog_topic();
+if ( 'software' === $ta_topic ) {
+	$ta_args['category__not_in'] = array( (int) get_category_by_slug( 'perfumery' )->term_id );
+}
+$ta_q = new WP_Query( $ta_args );
 ?>
 <div class="page-head page-head--bare">
 	<div class="wrap">
-		<?php the_alpha_breadcrumb( array( array( __( 'Blog', 'the-alpha' ) ) ) ); ?>
+		<?php
+		if ( 'software' === $ta_topic ) {
+			the_alpha_breadcrumb( array( the_alpha_crumb_blog(), array( __( 'Software', 'the-alpha' ) ) ) );
+		} else {
+			the_alpha_breadcrumb( array( array( __( 'Blog', 'the-alpha' ) ) ) );
+		}
+		?>
 		<h1 class="page-title screen-reader-text"><?php the_title(); ?></h1>
 		<?php the_alpha_blog_lede( get_the_ID() ); ?>
 	</div>

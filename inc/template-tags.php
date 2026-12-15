@@ -678,7 +678,9 @@ function the_alpha_ai_badge() {
  * @return string
  */
 function the_alpha_blog_topic() {
-	if ( ! is_home() || ! isset( $_GET['topic'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	// The Blog list is the core posts page on some installs (index.php) and a
+	// page with the slug "blog" (page-blog.php) on others, heera.it included.
+	if ( ! ( is_home() || is_page( 'blog' ) ) || ! isset( $_GET['topic'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		return '';
 	}
 	$topic = sanitize_key( wp_unslash( $_GET['topic'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
