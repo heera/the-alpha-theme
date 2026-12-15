@@ -14,9 +14,9 @@ get_header();
 <?php $ta_topic = the_alpha_blog_topic(); ?>
 <div class="page-head<?php echo $ta_topic ? '' : ' page-head--bare'; ?>">
 	<div class="wrap">
-		<?php if ( 'technology' === $ta_topic ) : ?>
-			<?php the_alpha_breadcrumb( array( the_alpha_crumb_blog(), array( __( 'Technology', 'the-alpha' ) ) ) ); ?>
-			<?php the_alpha_tech_head(); ?>
+		<?php if ( $ta_topic ) : ?>
+			<?php the_alpha_breadcrumb( array( the_alpha_crumb_blog(), array( the_alpha_topic_label( $ta_topic ) ) ) ); ?>
+			<?php the_alpha_topic_head( $ta_topic ); ?>
 		<?php else : ?>
 			<?php the_alpha_breadcrumb( array( array( __( 'Blog', 'the-alpha' ) ) ) ); ?>
 			<h1 class="page-title screen-reader-text">

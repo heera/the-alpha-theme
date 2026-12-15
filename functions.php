@@ -638,11 +638,12 @@ function the_alpha_seo() {
 		$url   = home_url( '/?s=' . rawurlencode( get_search_query() ) );
 	}
 
-	// The Technology list (/blog/technology): its own title, address and line.
-	if ( function_exists( 'the_alpha_blog_topic' ) && the_alpha_blog_topic() ) {
-		$title = __( 'Technology', 'the-alpha' );
-		$url   = the_alpha_tech_url();
-		$desc  = the_alpha_tech_description();
+	// The topic lists (/blog/technology, /blog/perfumery): own title, address and line.
+	$ta_topic = function_exists( 'the_alpha_blog_topic' ) ? the_alpha_blog_topic() : '';
+	if ( $ta_topic ) {
+		$title = the_alpha_topic_label( $ta_topic );
+		$url   = the_alpha_topic_url( $ta_topic );
+		$desc  = the_alpha_topic_description( $ta_topic );
 	}
 
 	// The Customizer's "Default share image" is the master switch for the

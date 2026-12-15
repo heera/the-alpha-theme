@@ -42,8 +42,8 @@ $ta_latest = new WP_Query( array(
 			<?php
 			// "View all posts" is the one button; two quiet topic links branch off
 			// it, left and right, on thin curved lines (CSS, .blog-cta--branched).
-			// Technology = every post outside Perfumery (/blog/technology; there
-			// is no Technology category), Perfumery = its category archive.
+			// Topic lists on the Blog page: Technology = every post outside
+			// Perfumery, Perfumery = its category (see the_alpha_topics()).
 			$ta_perfumery = get_category_by_slug( 'perfumery' );
 			?>
 			<div class="section__cta blog-cta<?php echo $ta_perfumery ? ' blog-cta--branched' : ''; ?>">
@@ -54,7 +54,7 @@ $ta_latest = new WP_Query( array(
 							<svg class="blog-cta__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="m13.5 5.5-3 13"/></svg>
 							<?php esc_html_e( 'Technology', 'the-alpha' ); ?>
 						</a>
-						<a class="blog-cta__topic blog-cta__topic--perf" href="<?php echo esc_url( get_category_link( $ta_perfumery ) ); ?>">
+						<a class="blog-cta__topic blog-cta__topic--perf" href="<?php echo esc_url( the_alpha_topic_url( 'perfumery' ) ); ?>">
 							<svg class="blog-cta__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8" y="10.5" width="8" height="9.5" rx="2.2"/><path d="M10.5 10.5V8h3v2.5"/><rect x="10" y="5" width="4" height="3" rx="0.8"/><path d="M16.5 5.5h2M16.8 8h2.2"/></svg>
 							<?php esc_html_e( 'Perfumery', 'the-alpha' ); ?>
 						</a>

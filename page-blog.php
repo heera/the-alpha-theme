@@ -21,18 +21,18 @@ $ta_args  = array(
 	'posts_per_page' => (int) get_option( 'posts_per_page' ),
 	'paged'          => $ta_paged,
 );
-// /blog/technology: every post outside Perfumery (see the_alpha_blog_topic()).
+// /blog/technology, /blog/perfumery: the topic lists (see the_alpha_topics()).
 $ta_topic = the_alpha_blog_topic();
-if ( 'technology' === $ta_topic ) {
-	$ta_args['category__not_in'] = array( (int) get_category_by_slug( 'perfumery' )->term_id );
+if ( $ta_topic ) {
+	$ta_args = array_merge( $ta_args, the_alpha_topic_query_args( $ta_topic ) );
 }
 $ta_q = new WP_Query( $ta_args );
 ?>
 <div class="page-head<?php echo $ta_topic ? '' : ' page-head--bare'; ?>">
 	<div class="wrap">
-		<?php if ( 'technology' === $ta_topic ) : ?>
-			<?php the_alpha_breadcrumb( array( the_alpha_crumb_blog(), array( __( 'Technology', 'the-alpha' ) ) ) ); ?>
-			<?php the_alpha_tech_head(); ?>
+		<?php if ( $ta_topic ) : ?>
+			<?php the_alpha_breadcrumb( array( the_alpha_crumb_blog(), array( the_alpha_topic_label( $ta_topic ) ) ) ); ?>
+			<?php the_alpha_topic_head( $ta_topic ); ?>
 		<?php else : ?>
 			<?php the_alpha_breadcrumb( array( array( __( 'Blog', 'the-alpha' ) ) ) ); ?>
 			<h1 class="page-title screen-reader-text"><?php the_title(); ?></h1>
