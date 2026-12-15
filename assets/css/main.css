@@ -2451,7 +2451,15 @@ h1, h2, h3, h4 {
    as it did before. An inset (`calc(100% - 300px)`) tracks the photo at every
    width and was tried; it was rejected on looks — it holds the text too far off
    the burner at the width this page is actually designed on. */
-.frag .lede { max-width: 101ch; }
+/* ⭐ HIS CALL, 2026-12-15: narrowed to 84ch and justified, flipped live
+   against 101/92/76. With paragraph 2's two forced line breaks gone (same
+   night), 84ch lands on exactly the old section height (317px at 1728) and
+   ends well clear of the burner, so the 101ch notes above are history.
+   Phones keep the ragged edge: justify opens rivers in a narrow column. */
+.frag .lede { max-width: 84ch; }
+@media (min-width: 640px) {
+  .frag .lede { text-align: justify; text-wrap: pretty; }
+}
 /* ...and the cap lets go once the photo is no longer in the way (Heera, 2026-08-26).
    101ch only exists to keep the prose off the burner, but it is a fixed ~929px
    while the photo keeps travelling right with the section, so past a certain
@@ -2464,9 +2472,8 @@ h1, h2, h3, h4 {
    at 1920, -62 at 2050, -6 at 2150 (touching), +44 at 2240, +224 at 2560. So
    the crossover is ~2155 and this clears it by 44px. Below that the cap must
    stay or the text lands back on the photo. */
-@media (min-width: 2240px) {
-  .frag .lede { max-width: none; }
-}
+/* 2026-12-15: the ≥2240 release is gone — 84ch is now the design width,
+   not a burner guard, so it holds on every screen. */
 
 /* `.lede` follows the body size, not its own 1.075rem — the front page sets
    body copy at 0.92rem and a lede 17% above that was the only text on the page
