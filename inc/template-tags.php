@@ -766,7 +766,7 @@ function the_alpha_topic_label( $slug ) {
 /** A topic list's heading and standfirst, shared by both Blog templates. */
 function the_alpha_topic_head( $slug ) {
 	/* translators: %s: topic name, e.g. Technology. */
-	echo '<h1 class="page-title page-title--archive">' . esc_html( sprintf( __( 'Category: %s', 'the-alpha' ), the_alpha_topic_label( $slug ) ) ) . '</h1>';
+	echo '<h1 class="page-title page-title--archive">' . esc_html( sprintf( __( 'Topic: %s', 'the-alpha' ), the_alpha_topic_label( $slug ) ) ) . '</h1>';
 	$desc = the_alpha_topic_description( $slug );
 	if ( $desc ) {
 		echo '<div class="lede page-lede"><p>' . esc_html( $desc ) . '</p></div>';
