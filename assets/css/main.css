@@ -4284,7 +4284,13 @@ body.single .prose { max-width: none; margin-inline: 0; }
    the rule and the italic but drops to body size, so two paragraphs read as a
    quiet note rather than a heavy pull quote. The editor's quote is already
    body size, so editor.css needs no twin. */
-.prose blockquote.is-style-note { font-size: inherit; }
+.prose blockquote.is-style-note {
+  font-size: inherit;
+  /* HIS CALL, 2026-12-15: a note's text matches the body copy (--ink-soft),
+     not the brighter --ink of a plain pull quote. A dimmer mix was tried
+     first and rejected: he wants it the same as the other text. */
+  color: var(--ink-soft);
+}
 
 /* Highlighted phrase — the browser's default <mark> is a flat yellow that
    belongs to no theme here, so the background goes and the accent does the
