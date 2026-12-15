@@ -642,7 +642,7 @@ function the_alpha_seo() {
 	$ta_topic = function_exists( 'the_alpha_blog_topic' ) ? the_alpha_blog_topic() : '';
 	if ( $ta_topic ) {
 		$title = the_alpha_topic_label( $ta_topic );
-		$url   = the_alpha_topic_url( $ta_topic );
+		$url   = the_alpha_topic_canonical( $ta_topic );
 		$desc  = the_alpha_topic_description( $ta_topic );
 	}
 

@@ -674,15 +674,16 @@ function the_alpha_ai_badge() {
  * Blog topics: two fixed lists on the Blog page, built in code.
  *
  *   /blog/technology  every post outside Perfumery (no Technology category
- *                     on purpose: only perfume posts need the right box).
- *   /blog/perfumery   every post in the Perfumery category (and its
- *                     children); /category/perfumery 301s here.
+ *                     needed: only perfume posts need the right box).
+ *   /blog/perfumery   every post in the Perfumery category (and its children).
  *
- * Headings say "Topic:", not "Category:", so a real category of the same
- * name can never clash. Each address is a rewrite onto the Blog page
- * (pagename=blog), which works both where /blog is the core posts page
- * (index.php, wpftest) and where it is a plain page using page-blog.php
- * (heera.it). Everything needs the Perfumery category to exist.
+ * The homepage links here, never to a category archive, so they keep working
+ * whatever categories exist: add a real Technology category and nothing
+ * changes; remove Perfumery and Technology lists every post while Perfumery
+ * lists none. Real category archives (/category/...) work as normal. Each
+ * address is a rewrite onto the Blog page (pagename=blog), which works both
+ * where /blog is the core posts page (index.php, wpftest) and where it is a
+ * plain page using page-blog.php (heera.it).
  *
  * @return array slug => label
  */
@@ -720,7 +721,7 @@ function the_alpha_blog_topic() {
 	if ( ! isset( the_alpha_topics()[ $slug ] ) || ! ( is_home() || is_page( 'blog' ) ) ) {
 		return '';
 	}
-	return get_category_by_slug( 'perfumery' ) ? $slug : '';
+	return $slug;
 }
 
 /**
@@ -749,7 +750,8 @@ function the_alpha_tech_url() {
 function the_alpha_topic_query_args( $slug ) {
 	$perfumery = get_category_by_slug( 'perfumery' );
 	if ( ! $perfumery ) {
-		return array();
+		// No Perfumery category: no perfume posts, every post is Technology.
+		return 'perfumery' === $slug ? array( 'post__in' => array( 0 ) ) : array();
 	}
 	return 'perfumery' === $slug
 		? array( 'cat' => (int) $perfumery->term_id )
@@ -764,7 +766,7 @@ function the_alpha_topic_label( $slug ) {
 /** A topic list's heading and standfirst, shared by both Blog templates. */
 function the_alpha_topic_head( $slug ) {
 	/* translators: %s: topic name, e.g. Technology. */
-	echo '<h1 class="page-title page-title--archive">' . esc_html( sprintf( __( 'Topic: %s', 'the-alpha' ), the_alpha_topic_label( $slug ) ) ) . '</h1>';
+	echo '<h1 class="page-title page-title--archive">' . esc_html( sprintf( __( 'Category: %s', 'the-alpha' ), the_alpha_topic_label( $slug ) ) ) . '</h1>';
 	$desc = the_alpha_topic_description( $slug );
 	if ( $desc ) {
 		echo '<div class="lede page-lede"><p>' . esc_html( $desc ) . '</p></div>';
@@ -804,11 +806,9 @@ add_action( 'pre_get_posts', function ( $query ) {
 } );
 
 /**
- * Old addresses move for good: ?topic=software (live briefly 2026-12-15) to
- * /blog/technology, and the Perfumery category archive (page N too) to
- * /blog/perfumery. Its feed stays put so feed readers keep working. And core
- * must not "correct" a topic address back to /blog: the rewrite resolves to
- * the Blog page, whose permalink is /blog.
+ * The old ?topic=software address (live briefly on 2026-12-15) moves for good
+ * to /blog/technology. And core must not "correct" a topic address back to
+ * /blog: the rewrite resolves to the Blog page, whose permalink is /blog.
  */
 add_action( 'template_redirect', function () {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -816,27 +816,10 @@ add_action( 'template_redirect', function () {
 		wp_safe_redirect( the_alpha_tech_url(), 301 );
 		exit;
 	}
-	if ( is_category( 'perfumery' ) && ! is_feed() ) {
-		$url   = the_alpha_topic_url( 'perfumery' );
-		$paged = (int) get_query_var( 'paged' );
-		if ( $paged > 1 ) {
-			$url = user_trailingslashit( trailingslashit( $url ) . 'page/' . $paged );
-		}
-		wp_safe_redirect( $url, 301 );
-		exit;
-	}
 }, 1 );
 add_filter( 'redirect_canonical', function ( $url ) {
 	return the_alpha_blog_topic() ? false : $url;
 } );
-
-/** Perfumery links anywhere on the site go straight to its topic list. */
-add_filter( 'term_link', function ( $link, $term, $taxonomy ) {
-	if ( 'category' === $taxonomy && 'perfumery' === $term->slug ) {
-		return the_alpha_topic_url( 'perfumery' );
-	}
-	return $link;
-}, 10, 3 );
 
 /** <title>: the topic's name in place of the Blog page's own title. */
 add_filter( 'document_title_parts', function ( $parts ) {
@@ -847,8 +830,26 @@ add_filter( 'document_title_parts', function ( $parts ) {
 	return $parts;
 } );
 
-/** rel=canonical where core prints it (page-blog.php installs): the clean URL. */
+/**
+ * A topic list's canonical address. /blog/perfumery lists the same posts as
+ * the Perfumery category archive, so it names the archive as the original
+ * (one page in search results, not two); otherwise its own clean URL.
+ *
+ * @param string $slug Topic slug.
+ * @return string
+ */
+function the_alpha_topic_canonical( $slug ) {
+	if ( 'perfumery' === $slug ) {
+		$term = get_category_by_slug( 'perfumery' );
+		if ( $term ) {
+			return get_category_link( $term );
+		}
+	}
+	return the_alpha_topic_url( $slug );
+}
+
+/** rel=canonical where core prints it (page-blog.php installs). */
 add_filter( 'get_canonical_url', function ( $url ) {
 	$slug = the_alpha_blog_topic();
-	return ( $url && $slug ) ? the_alpha_topic_url( $slug ) : $url;
+	return ( $url && $slug ) ? the_alpha_topic_canonical( $slug ) : $url;
 }, 20 );
