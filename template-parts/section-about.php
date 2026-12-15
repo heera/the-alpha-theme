@@ -158,15 +158,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 						echo '<span class="chip">' . esc_html( $note ) . '</span>';
 					}
 					// The dash stays on "Whiskey" (non-breaking space) and "layered…"
-					// starts the next line (his call, 2026-12-09).
-					echo ' —<br>' . esc_html__( 'layered with incense, drifting smoke, and the kind of resin that hangs in a room long after you leave it.', 'the-alpha' );
+					// runs straight on after it (his call, 2026-12-15; it used to
+					// start a new line).
+					echo ' — ' . esc_html__( 'layered with incense, drifting smoke, and the kind of resin that hangs in a room long after you leave it.', 'the-alpha' );
 					// Fragrantica woven into the fragrance prose (not the About
 					// "Find me" developer-identity grid). Worded as a presence —
 					// the public wardrobe there isn't kept current.
 					printf(
-						// Starts on its own line (his call, 2026-12-09).
+						// Runs on after "…leave it." (his call, 2026-12-15; it was on its
+						// own line).
 						/* translators: %s: linked "Fragrantica" profile. */
-						'<br>' . wp_kses( __( 'You&rsquo;ll also find me over on %s.', 'the-alpha' ), array() ),
+						' ' . wp_kses( __( 'You&rsquo;ll also find me over on %s.', 'the-alpha' ), array() ),
 						'<a class="frag__profile-link" href="' . esc_url( 'https://www.fragrantica.com/member/1374163' ) . '" target="_blank" rel="me noopener">' . esc_html__( 'Fragrantica', 'the-alpha' ) . '</a>'
 					);
 					?>
