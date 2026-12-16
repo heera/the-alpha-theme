@@ -38,6 +38,13 @@ while ( have_posts() ) :
 				echo wp_get_attachment_image( $ta_cover_id, 'the_alpha_banner', false, array(
 					'loading'       => 'eager',
 					'fetchpriority' => 'high',
+					// The cover sits in the text column, not the full screen.
+					// Measured widths (2026-12-16): <1100 ≈ 100vw-66,
+					// 1100–1359 ≈ 100vw-444 (sidebar), 1360–1699 ≈ 100vw-920
+					// (nav + blog aside), 1700+ = 718. Without this WordPress
+					// says 100vw and big screens pull the 1600px file for an
+					// ~720px box. Re-measure if the single-post layout changes.
+					'sizes'         => '(max-width: 1099px) calc(100vw - 64px), (max-width: 1359px) calc(100vw - 444px), (max-width: 1699px) calc(100vw - 920px), 720px',
 					'alt'           => ( trim( (string) get_post_meta( $ta_cover_id, '_wp_attachment_image_alt', true ) ) ?: get_the_title() ),
 				) );
 				?>
