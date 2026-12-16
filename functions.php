@@ -97,10 +97,6 @@ function the_alpha_setup() {
 	add_editor_style( the_alpha_asset( 'assets/css/editor.css' ) );
 
 	add_image_size( 'the_alpha_card', 760, 480, true );
-	// Half-size card, same 760×480 crop ratio, so WordPress lists it next to
-	// the_alpha_card in srcset. Cards show 225–380px wide, so 1x screens take
-	// this one; 2x/3x screens still take the 760 (see sizes in card.php).
-	add_image_size( 'the_alpha_card_sm', 380, 240, true );
 	add_image_size( 'the_alpha_hero', 1600, 900, true );
 	// Cover banner for the single-post header and listing rows (see
 	// inc/banner-image.php). Uncropped + width-bounded so the post's wide Banner
