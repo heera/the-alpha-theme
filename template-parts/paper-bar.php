@@ -24,8 +24,8 @@ $ta_in_blog = ! is_front_page() && ( is_singular( 'post' ) || is_home() || is_pa
 			<span><?php bloginfo( 'name' ); ?> <small><?php esc_html_e( '— The Alpha', 'the-alpha' ); ?></small></span>
 		</a>
 		<nav class="paperbar__nav" aria-label="<?php esc_attr_e( 'Primary', 'the-alpha' ); ?>">
-			<a<?php echo $ta_in_blog ? ' class="is-active" aria-current="true"' : ''; ?> href="<?php echo esc_url( the_alpha_page_url( 'blog' ) ); ?>"><?php esc_html_e( 'blog', 'the-alpha' ); ?></a>
 			<a<?php echo 'about' === the_alpha_paper_page() ? ' class="is-active" aria-current="page"' : ''; ?> href="<?php echo esc_url( home_url( user_trailingslashit( '/about' ) ) ); ?>"><?php esc_html_e( 'about', 'the-alpha' ); ?></a>
+			<a<?php echo $ta_in_blog ? ' class="is-active" aria-current="true"' : ''; ?> href="<?php echo esc_url( the_alpha_page_url( 'blog' ) ); ?>"><?php esc_html_e( 'blog', 'the-alpha' ); ?></a>
 			<a<?php echo 'contact' === the_alpha_paper_page() ? ' class="is-active" aria-current="page"' : ''; ?> href="<?php echo esc_url( home_url( user_trailingslashit( '/contact' ) ) ); ?>"><?php esc_html_e( 'contact', 'the-alpha' ); ?></a>
 			<button class="paperbar__search" type="button" data-paper-search aria-haspopup="dialog">
 				<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>

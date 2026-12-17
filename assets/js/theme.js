@@ -976,7 +976,6 @@
   /* ---- Scroll progress + back-to-top ------------------------------------- */
   var bar = document.querySelector(".scroll-progress");
   var toTop = document.querySelector(".to-top");
-  var paperTop = document.querySelector(".paper-foot__top");
   var ticking = false;
 
   function onScroll() {
@@ -991,7 +990,6 @@
       // Same scroll fraction drives the button's circular progress ring (CSS).
       toTop.style.setProperty("--p", p.toFixed(4));
     }
-    if (paperTop) paperTop.hidden = h < 100;
     ticking = false;
   }
   window.addEventListener(
@@ -1012,11 +1010,6 @@
         top: 0,
         behavior: reduceMotion ? "auto" : "smooth",
       });
-    });
-  }
-  if (paperTop) {
-    paperTop.querySelector("button").addEventListener("click", function () {
-      glideTo(0);
     });
   }
 

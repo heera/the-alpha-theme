@@ -200,13 +200,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 	<?php // Paper's footer: the one line it shows instead of everything above. ?>
 	<div class="paper-foot">
-		<span>
+		<span class="paper-foot__copy">
 			<?php
 			printf(
-				/* translators: 1: year, 2: site name, 3: WP Manage Ninja link. */
-				esc_html__( '© %1$s %2$s · Sylhet · powered by %3$s', 'the-alpha' ),
+				/* translators: 1: year, 2: site name, 3: "powered by", 4: WP Manage Ninja link. */
+				esc_html__( '© 2011–%1$s %2$s · %3$s %4$s', 'the-alpha' ),
 				esc_html( wp_date( 'Y' ) ),
 				esc_html( get_bloginfo( 'name' ) ),
+				'<span class="paper-foot__label">' . esc_html__( 'powered by', 'the-alpha' ) . '</span>',
 				'<a href="https://wpmanageninja.com/" target="_blank" rel="noopener">WP Manage Ninja</a>'
 			);
 			?>
@@ -217,8 +218,23 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php if ( $ta_privacy ) : ?>
 				· <a href="<?php echo esc_url( $ta_privacy ); ?>" data-drawer data-drawer-src="<?php echo esc_url( the_alpha_drawer_src( (int) get_option( 'wp_page_for_privacy_policy' ) ) ); ?>"><?php esc_html_e( 'privacy', 'the-alpha' ); ?></a>
 			<?php endif; ?>
-			<?php // Paper's back-to-top, in place of the round button. theme.js hides it on pages too short to scroll. ?>
-			<span class="paper-foot__top">· <button type="button" aria-label="<?php esc_attr_e( 'Back to top', 'the-alpha' ); ?>"><?php esc_html_e( '↑ top', 'the-alpha' ); ?></button></span>
+		</span>
+		<?php if ( $ta_machine ) : // Same list, same nofollow as the main footer above. ?>
+			<span class="paper-foot__machines">
+				<span class="paper-foot__label"><?php esc_html_e( 'for machines:', 'the-alpha' ); ?></span>
+				<?php
+				$ta_links = array();
+				foreach ( $ta_machine as $ta_label => $ta_url ) {
+					$ta_links[] = sprintf( '<a href="%s" target="_blank" rel="nofollow noopener">%s</a>', esc_url( $ta_url ), esc_html( $ta_label ) );
+				}
+				echo implode( ' · ', $ta_links ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+				?>
+			</span>
+		<?php endif; ?>
+		<span class="paper-foot__social">
+			<?php foreach ( the_alpha_paper_links() as $ta_l ) : ?>
+				<a href="<?php echo esc_url( $ta_l[1] ); ?>" target="_blank" rel="me noopener" aria-label="<?php echo esc_attr( $ta_l[0] ); ?>"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?php echo $ta_l[2]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- hand-written SVG in the_alpha_paper_links(). ?></svg></a>
+			<?php endforeach; ?>
 		</span>
 	</div>
 </footer>

@@ -303,7 +303,9 @@ function the_alpha_theme_toggle() {
  * The office's live "Available now / Away" line. Printed once per page:
  * theme.js keeps the first one it finds up to date.
  */
-function the_alpha_office_status() {
+function the_alpha_office_status( $open_label = '', $away_label = '' ) {
+	$open_label = $open_label ? $open_label : __( 'Available now', 'the-alpha' );
+	$away_label = $away_label ? $away_label : __( 'Away', 'the-alpha' );
 	/*
 	 * Live office availability — derived from the posted hours so the
 	 * "Hours" row reflects reality instead of a static string. Office
@@ -334,11 +336,11 @@ function the_alpha_office_status() {
 		&& $office_min >= $office_open_h * 60 && $office_min < $office_close_h * 60 );
 
 	if ( $office_is_open ) {
-		$office_status_label = __( 'Available now', 'the-alpha' );
+		$office_status_label = $open_label;
 	} elseif ( $office_today_holiday ) {
 		$office_status_label = __( 'Holiday', 'the-alpha' );
 	} else {
-		$office_status_label = __( 'Away', 'the-alpha' );
+		$office_status_label = $away_label;
 	}
 
 	$office_reopen = '';
@@ -365,8 +367,8 @@ function the_alpha_office_status() {
 	<span class="contact__status <?php echo $office_is_open ? 'is-open' : 'is-closed'; ?>"
 		data-tz="Asia/Dhaka" data-open="<?php echo esc_attr( $office_open_h ); ?>" data-close="<?php echo esc_attr( $office_close_h ); ?>"
 		data-holidays="<?php echo esc_attr( implode( ',', $office_holidays ) ); ?>"
-		data-label-open="<?php esc_attr_e( 'Available now', 'the-alpha' ); ?>"
-		data-label-away="<?php esc_attr_e( 'Away', 'the-alpha' ); ?>"
+		data-label-open="<?php echo esc_attr( $open_label ); ?>"
+		data-label-away="<?php echo esc_attr( $away_label ); ?>"
 		data-label-holiday="<?php esc_attr_e( 'Holiday', 'the-alpha' ); ?>">
 		<span class="contact__status-dot" aria-hidden="true"></span>
 		<span class="contact__status-text"><?php echo esc_html( $office_status_label ); ?></span>
@@ -659,6 +661,24 @@ function the_alpha_post_meta() {
 		esc_html( the_alpha_reading_time() )
 	);
 	echo '</div>';
+}
+
+/**
+ * Paper's social links, shown with names in Home's card and as bare icons in
+ * the footer. Small line icons: 24px box, thin round strokes, no fills.
+ *
+ * @return array<int,array{0:string,1:string,2:string}> Name, URL, SVG shapes.
+ */
+function the_alpha_paper_links() {
+	return array(
+		array( 'GitHub', 'https://github.com/heera', '<path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>' ),
+		array( 'Stack Overflow', 'https://stackoverflow.com/users/741747/the-alpha', '<path d="M4 15v5h16v-5"/><path d="M8 16.5h8"/><path d="m8.4 12.8 7.8 1.6"/><path d="m9.7 8.9 7.1 3.6"/><path d="m12.3 5.3 5.8 5.3"/>' ),
+		array( 'LinkedIn', 'https://www.linkedin.com/in/sheikh-heera', '<rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M8 10.5V17"/><path d="M8 7.2v.1"/><path d="M12 17v-3.6a2.4 2.4 0 0 1 4.8 0V17"/><path d="M12 10.5V17"/>' ),
+		array( 'Twitter', 'https://x.com/heerasheikh', '<path d="M4 4l16 16"/><path d="M20 4l-6.6 6.6"/><path d="M10.6 13.4 4 20"/>' ),
+		array( 'Facebook', 'https://www.facebook.com/sheikh.heera', '<path d="M15 3h-2.2A3.8 3.8 0 0 0 9 6.8V10H6.5v3.5H9V21h3.5v-7.5h2.7l.6-3.5h-3.3V7.4c0-.6.4-1 1-1H15z"/>' ),
+		array( 'Pinterest', 'https://www.pinterest.com/sheikhheera', '<circle cx="12" cy="12" r="9"/><path d="m10.3 20.5 1.9-8"/><path d="M10.8 14.4c.6.6 1.5.9 2.4.7 2-.4 3.1-2.4 2.7-4.3-.4-1.9-2.3-3-4.3-2.7-2.3.4-3.7 2.5-3 4.6"/>' ),
+		array( 'Fragrantica', 'https://www.fragrantica.com/member/1374163', '<rect x="7.5" y="10" width="9" height="11" rx="2.4"/><path d="M10.5 10V7.5h3V10"/><rect x="10" y="4" width="4" height="3.5" rx=".8"/>' ),
+	);
 }
 
 /**
