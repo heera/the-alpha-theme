@@ -197,6 +197,30 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<a class="site-footer__privacy" href="<?php echo esc_url( $ta_privacy ); ?>" data-drawer data-drawer-src="<?php echo esc_url( the_alpha_drawer_src( (int) get_option( 'wp_page_for_privacy_policy' ) ) ); ?>"><?php esc_html_e( 'How I handle privacy', 'the-alpha' ); ?></a>
 		<?php endif; ?>
 	</div>
+
+	<?php // Paper's footer: the one line it shows instead of everything above. ?>
+	<div class="paper-foot">
+		<span>
+			<?php
+			printf(
+				/* translators: 1: year, 2: site name, 3: WP Manage Ninja link. */
+				esc_html__( '© %1$s %2$s · Sylhet · powered by %3$s', 'the-alpha' ),
+				esc_html( wp_date( 'Y' ) ),
+				esc_html( get_bloginfo( 'name' ) ),
+				'<a href="https://wpmanageninja.com/" target="_blank" rel="noopener">WP Manage Ninja</a>'
+			);
+			?>
+		</span>
+		<span>
+			<a href="<?php echo esc_url( the_alpha_page_url( 'subscribe' ) ); ?>" data-drawer><?php esc_html_e( 'subscribe', 'the-alpha' ); ?></a>
+			· <a href="<?php echo esc_url( the_alpha_page_url( 'terms' ) ); ?>" data-drawer data-drawer-src="<?php echo esc_url( the_alpha_drawer_src( 'terms' ) ); ?>"><?php esc_html_e( 'terms', 'the-alpha' ); ?></a>
+			<?php if ( $ta_privacy ) : ?>
+				· <a href="<?php echo esc_url( $ta_privacy ); ?>" data-drawer data-drawer-src="<?php echo esc_url( the_alpha_drawer_src( (int) get_option( 'wp_page_for_privacy_policy' ) ) ); ?>"><?php esc_html_e( 'privacy', 'the-alpha' ); ?></a>
+			<?php endif; ?>
+			<?php // Paper's back-to-top, in place of the round button. theme.js hides it on pages too short to scroll. ?>
+			<span class="paper-foot__top">· <button type="button" aria-label="<?php esc_attr_e( 'Back to top', 'the-alpha' ); ?>"><?php esc_html_e( '↑ top', 'the-alpha' ); ?></button></span>
+		</span>
+	</div>
 </footer>
 
 <?php

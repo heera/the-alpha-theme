@@ -439,8 +439,11 @@ function the_alpha_default_home_description() {
  * Two attributes come out of this:
  *   data-theme      — the resolved palette, 'light' | 'dark'; ALL theme CSS
  *                     keys off it, exactly as before.
- *   data-theme-mode — the visitor's selection, 'system' | 'light' | 'dark';
- *                     only the tri-state control's icon/label keys off it.
+ *   data-theme-mode — the visitor's selection, 'system' | 'light' | 'dark' |
+ *                     'paper'; only the look control's icon/label keys off it.
+ *   data-look       — 'paper' when the Paper look is on, otherwise absent.
+ *                     Paper rides on data-theme="light" and adds paper.css, so
+ *                     every light rule still applies underneath it.
  * Resolution:
  *   1. localStorage 'the-alpha-theme': 'light' / 'dark' pin that palette;
  *      'system' follows the OS (and keeps following it live — theme.js
@@ -460,7 +463,7 @@ function the_alpha_no_fouc() {
 	$mobile_light   = (bool) the_alpha_sanitize_bool( get_theme_mod( 'the_alpha_mobile_light', true ) );
 	?>
 <script>
-(function(){var d=document.documentElement;d.classList.add('js');try{var mq=window.matchMedia;var os=mq&&mq('(prefers-color-scheme: light)').matches?'light':'dark';var m=localStorage.getItem('the-alpha-theme');if(m!=='light'&&m!=='dark'&&m!=='system'){if(<?php echo $mobile_light ? 'true' : 'false'; ?>&&mq&&mq('(max-width: 760px)').matches){m='light';}else{var def=<?php echo wp_json_encode( $default_scheme ); ?>;m=(def==='auto')?'system':def;}}d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',m==='system'?os:m);}catch(e){d.setAttribute('data-theme-mode','dark');d.setAttribute('data-theme','dark');}})();
+(function(){var d=document.documentElement;d.classList.add('js');try{var mq=window.matchMedia;var os=mq&&mq('(prefers-color-scheme: light)').matches?'light':'dark';var m=localStorage.getItem('the-alpha-theme');if(m!=='light'&&m!=='dark'&&m!=='system'&&m!=='paper'){if(<?php echo $mobile_light ? 'true' : 'false'; ?>&&mq&&mq('(max-width: 760px)').matches){m='light';}else{var def=<?php echo wp_json_encode( $default_scheme ); ?>;m=(def==='auto')?'system':def;}}d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',m==='system'?os:(m==='paper'?'light':m));if(m==='paper'){d.setAttribute('data-look','paper');}}catch(e){d.setAttribute('data-theme-mode','dark');d.setAttribute('data-theme','dark');}})();
 </script>
 <script>
 /* Scrollbar probe. Adds html.classic-scrollbars when the platform draws an
@@ -474,6 +477,27 @@ function the_alpha_no_fouc() {
 	<?php
 }
 add_action( 'wp_head', 'the_alpha_no_fouc', 1 );
+
+/**
+ * Paper's stylesheet, fetched only by visitors who picked Paper.
+ *
+ * The page HTML is cached and the same for everyone, so the server cannot know
+ * the look; this inline script does. document.write is deliberate: a <link> it
+ * writes while <head> is parsing blocks the first paint like a normal
+ * stylesheet, so Paper never flashes Light first. A script-created <link> would
+ * not. Priority 9 puts it right after main.css (wp_print_styles, 8). Switching
+ * looks is a page load (theme.js), so this is the only place that loads it.
+ */
+function the_alpha_paper_css() {
+	$css = the_alpha_asset( 'assets/css/paper.css' );
+	$url = add_query_arg( 'ver', the_alpha_asset_ver( $css ), THE_ALPHA_URI . '/' . $css );
+	?>
+<script>
+(function(){var u=<?php echo wp_json_encode( esc_url_raw( $url ) ); ?>;if(document.documentElement.getAttribute('data-look')==='paper'){document.write('<link rel="preload" as="font" type="font/woff2" crossorigin href="<?php echo esc_url( THE_ALPHA_URI . '/assets/fonts/literata-n-400-700-latin.woff2' ); ?>"><link rel="stylesheet" id="the-alpha-paper-css" href="'+u+'">');}})();
+</script>
+	<?php
+}
+add_action( 'wp_head', 'the_alpha_paper_css', 9 );
 
 /**
  * Preload the 404 backdrop photo.
@@ -502,7 +526,7 @@ function the_alpha_preload_lost_backdrop() {
 	$base = THE_ALPHA_URI . '/assets/img/404-';
 	?>
 <script>
-(function(){try{var t=document.documentElement.getAttribute('data-theme');if(t!=='dark'&&t!=='light'){return;}var l=document.createElement('link');l.rel='preload';l.as='image';l.type='image/webp';l.href=<?php echo wp_json_encode( $base ); ?>+t+'.webp';l.setAttribute('fetchpriority','high');document.head.appendChild(l);}catch(e){}})();
+(function(){try{var t=document.documentElement.getAttribute('data-theme');if((t!=='dark'&&t!=='light')||document.documentElement.getAttribute('data-look')==='paper'){return;}var l=document.createElement('link');l.rel='preload';l.as='image';l.type='image/webp';l.href=<?php echo wp_json_encode( $base ); ?>+t+'.webp';l.setAttribute('fetchpriority','high');document.head.appendChild(l);}catch(e){}})();
 </script>
 	<?php
 }

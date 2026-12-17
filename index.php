@@ -27,6 +27,7 @@ get_header();
 			</h1>
 			<?php the_alpha_blog_lede( $ta_posts_page ); ?>
 		<?php endif; ?>
+		<?php the_alpha_paper_filters(); ?>
 	</div>
 </div>
 

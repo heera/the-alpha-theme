@@ -33,7 +33,8 @@
     }
   };
   var heroImg = document.querySelector(".hero__bg img");
-  if (heroImg && !heroImg.complete && heroImg.decode) {
+  // Paper hides the hero, so there is nothing to wait for.
+  if (heroImg && !heroImg.complete && heroImg.decode && root.getAttribute("data-look") !== "paper") {
     heroImg.decode().then(revealPage).catch(revealPage);
   } else {
     revealPage();
@@ -50,7 +51,7 @@
   var toggleOpts = Array.prototype.slice.call(
     document.querySelectorAll(".theme-toggle__opt")
   );
-  var MODES = ["system", "light", "dark"];
+  var MODES = ["system", "light", "dark", "paper"];
   var osLightMq = window.matchMedia
     ? window.matchMedia("(prefers-color-scheme: light)")
     : null;
@@ -75,11 +76,19 @@
   }
   syncToggle();
 
+  /* The palette a mode paints with. Paper never gets here: picking it, or
+     leaving it, loads Home afresh (below). */
+  function paletteOf(mode) {
+    return mode === "system" ? osScheme() : mode;
+  }
+  function repaints(mode) {
+    return root.getAttribute("data-theme") !== paletteOf(mode);
+  }
+
   function applyMode(mode, persist) {
-    var next = mode === "system" ? osScheme() : mode;
-    var changed = root.getAttribute("data-theme") !== next;
+    var changed = repaints(mode);
     root.setAttribute("data-theme-mode", mode);
-    root.setAttribute("data-theme", next);
+    root.setAttribute("data-theme", paletteOf(mode));
     if (persist) {
       try {
         localStorage.setItem("the-alpha-theme", mode);
@@ -125,16 +134,31 @@
     vt.ready.catch(function () {});
   }
 
+  /* Into Paper and out of it: a fresh load of Home, from any page (his call).
+     Save the look and let the next page's head script paint it. */
+  var paperExit = document.querySelector(".paperbar__exit");
+  function loadHomeIn(mode) {
+    try {
+      localStorage.setItem("the-alpha-theme", mode);
+    } catch (e) {}
+    location.href = paperExit.getAttribute("data-home");
+  }
+
   toggleOpts.forEach(function (opt) {
     opt.addEventListener("click", function () {
       var mode = opt.getAttribute("data-mode");
       if (MODES.indexOf(mode) === -1 || mode === currentMode()) return;
+      if (mode === "paper") {
+        // The look Paper was opened from, so its exit button can return to it.
+        try {
+          localStorage.setItem("the-alpha-main-theme", currentMode());
+        } catch (e) {}
+        loadHomeIn("paper");
+        return;
+      }
       // Crossfade only when the palette actually changes — picking e.g.
       // System while the OS is already dark repaints nothing worth animating.
-      if (
-        root.getAttribute("data-theme") !==
-        (mode === "system" ? osScheme() : mode)
-      ) {
+      if (repaints(mode)) {
         withThemeFade(function () {
           applyMode(mode, true);
         });
@@ -142,6 +166,29 @@
         applyMode(mode, true);
       }
     });
+  });
+
+  if (paperExit) {
+    paperExit.addEventListener("click", function () {
+      var main = null;
+      try {
+        main = localStorage.getItem("the-alpha-main-theme");
+      } catch (e) {}
+      if (main !== "system" && main !== "light" && main !== "dark") {
+        main = paperExit.getAttribute("data-mode");
+      }
+      loadHomeIn(main);
+    });
+  }
+
+  /* Back after switching: the browser may hand over the old page still in the
+     look just left. Load it again in the one now chosen. */
+  window.addEventListener("pageshow", function (e) {
+    if (!e.persisted) return;
+    try {
+      var saved = localStorage.getItem("the-alpha-theme");
+      if (saved && (saved === "paper") !== (currentMode() === "paper")) location.reload();
+    } catch (err) {}
   });
 
   /* System mode follows the OS while a page is open (macOS/iOS switch
@@ -162,6 +209,274 @@
     } else if (osLightMq.addListener) {
       osLightMq.addListener(onOsFlip); // Safari < 14
     }
+  }
+
+  /* ---- Paper: full-screen search ------------------------------------------
+     A native <dialog>, so focus trapping and Esc come with it. "/" opens it
+     too, but only while the Paper look is on. */
+  var paperSearch = document.getElementById("paper-search");
+  if (paperSearch && typeof paperSearch.showModal === "function") {
+    var psInput = paperSearch.querySelector("input");
+    var psForm = paperSearch.querySelector("form");
+    var psCount = paperSearch.querySelector(".paper-search__count");
+    var psHint = psCount.textContent;
+    var psTabs = Array.prototype.slice.call(paperSearch.querySelectorAll("[data-tab]"));
+    var psPanel = {};
+    paperSearch.querySelectorAll("[data-panel]").forEach(function (p) {
+      psPanel[p.getAttribute("data-panel")] = p;
+    });
+    var psRest = paperSearch.getAttribute("data-rest");
+    // Works for both address styles: /wp-json/wp/v2/ and ?rest_route=/wp/v2/.
+    var psGet = function (path, args) {
+      return fetch(psRest + path + (psRest.indexOf("?") === -1 ? "?" : "&") + args);
+    };
+    var psTab = "posts";
+    var psPicked = -1;
+    var psTags = null; // null: not asked for yet
+    var psTimer = null;
+    var psRun = 0; // answers that arrive late, for older words, are dropped
+
+    var psLinks = function () {
+      return Array.prototype.filter.call(
+        psPanel[psTab].querySelectorAll("a"),
+        function (a) { return !a.parentNode.hidden; }
+      );
+    };
+    var psPick = function (i, scroll) {
+      var all = psLinks();
+      psPicked = all.length ? (i + all.length) % all.length : -1;
+      paperSearch.querySelectorAll(".is-picked").forEach(function (a) {
+        a.classList.remove("is-picked");
+      });
+      if (psPicked < 0) return;
+      all[psPicked].classList.add("is-picked");
+      if (scroll) all[psPicked].scrollIntoView({ block: "nearest" });
+    };
+    var psRow = function (href, parts) {
+      var li = document.createElement("li");
+      var a = document.createElement("a");
+      a.href = href;
+      parts.forEach(function (p) {
+        var el = document.createElement(p[0]);
+        el.textContent = p[1];
+        a.appendChild(el);
+      });
+      li.appendChild(a);
+      return li;
+    };
+    // REST titles carry entities (&#8217;); read them as text, never as HTML.
+    var psText = function (html) {
+      return new DOMParser().parseFromString(html, "text/html").body.textContent;
+    };
+    var psSay = function (text, href, label) {
+      psCount.textContent = text;
+      if (!href) return;
+      var a = document.createElement("a");
+      a.href = href;
+      a.textContent = label;
+      psCount.appendChild(document.createTextNode(" "));
+      psCount.appendChild(a);
+    };
+    var psNumber = function (tab, n) {
+      psTabs.forEach(function (b) {
+        if (b.getAttribute("data-tab") === tab) b.querySelector("span").textContent = n;
+      });
+    };
+
+    // Tags and categories: filter the names by what starts a word.
+    var psFilter = function (tab, one, many) {
+      var words = psInput.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      var n = 0;
+      psPanel[tab].querySelectorAll("li").forEach(function (li) {
+        var name = " " + li.querySelector("span").textContent.toLowerCase();
+        li.hidden = !words.every(function (w) {
+          return name.indexOf(" " + w) !== -1;
+        });
+        if (!li.hidden) n++;
+      });
+      psNumber(tab, n);
+      if (psTab !== tab) return;
+      psSay(
+        !n ? "No " + one + " by that name."
+          : words.length ? n + " " + (n > 1 ? many + " match" : one + " matches")
+          : "All " + n + " " + many + ", A to Z"
+      );
+      if (words.length) psPick(0);
+      else psPick0();
+    };
+    var psPick0 = function () {
+      psPicked = -1;
+      paperSearch.querySelectorAll(".is-picked").forEach(function (a) {
+        a.classList.remove("is-picked");
+      });
+    };
+
+    var psLoadTags = function () {
+      if (psTags) return;
+      psTags = [];
+      var args = "per_page=100&hide_empty=true&orderby=name&_fields=name,link,count&page=";
+      psGet("tags", args + 1)
+        .then(function (r) {
+          if (!r.ok) throw new Error("tags");
+          var pages = +r.headers.get("X-WP-TotalPages") || 1;
+          var all = [r.json()];
+          for (var p = 2; p <= pages; p++) {
+            all.push(psGet("tags", args + p).then(function (x) { return x.json(); }));
+          }
+          return Promise.all(all);
+        })
+        .then(function (pages) {
+          var here = location.href.split(/[?#]/)[0];
+          pages.forEach(function (list) {
+            list.forEach(function (t) {
+              var li = psRow(t.link, [["span", psText(t.name)], ["small", t.count]]);
+              if (t.link === here) li.firstChild.setAttribute("aria-current", "page");
+              psPanel.tags.appendChild(li);
+            });
+          });
+          psFilter("tags", "tag", "tags");
+        })
+        .catch(function () {
+          psTags = null; // the next visit to the tab tries again
+          if (psTab === "tags") psSay("Could not load the tags.");
+        });
+    };
+
+    var psPosts = function () {
+      var words = psInput.value.trim();
+      var run = ++psRun;
+      clearTimeout(psTimer);
+      if (words.length < 2) {
+        psPanel.posts.textContent = "";
+        psNumber("posts", "");
+        if (psTab === "posts") psSay(psHint);
+        return;
+      }
+      psTimer = setTimeout(function () {
+        psGet(
+          "posts",
+          "per_page=20&orderby=relevance&_fields=title,link,date,categories&search=" +
+            encodeURIComponent(words)
+        )
+          .then(function (r) {
+            if (!r.ok) throw new Error("search");
+            var total = +r.headers.get("X-WP-Total") || 0;
+            return r.json().then(function (list) {
+              if (run !== psRun) return;
+              psPanel.posts.textContent = "";
+              list.forEach(function (p) {
+                var cat = psPanel.categories.querySelector('[data-id="' + p.categories[0] + '"] span');
+                psPanel.posts.appendChild(
+                  psRow(p.link, [
+                    ["time", p.date.slice(0, 4)],
+                    ["span", psText(p.title.rendered)],
+                    ["small", cat ? cat.textContent : ""],
+                  ])
+                );
+              });
+              psNumber("posts", total);
+              if (psTab !== "posts") return;
+              if (!total) psSay("Nothing found. Try another word.");
+              else if (total > list.length) {
+                psSay(
+                  total + " posts found, showing the best " + list.length + ".",
+                  psForm.action + "?s=" + encodeURIComponent(words),
+                  "See all"
+                );
+              } else psSay(total + (total > 1 ? " posts found" : " post found"));
+              psPick(0);
+            });
+          })
+          .catch(function () {
+            if (run === psRun && psTab === "posts") {
+              psSay("Search is not answering. Press Enter to try the results page.");
+            }
+          });
+      }, 180);
+    };
+
+    var psRefresh = function () {
+      psPosts();
+      psFilter("categories", "category", "categories");
+      if (psPanel.tags.firstChild) psFilter("tags", "tag", "tags");
+      else if (psTab === "tags") {
+        psSay("Loading…");
+        psLoadTags();
+      }
+    };
+    var psShow = function (tab) {
+      psTab = psPanel[tab] ? tab : "posts";
+      psTabs.forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-tab") === psTab));
+      });
+      Object.keys(psPanel).forEach(function (k) {
+        psPanel[k].hidden = k !== psTab;
+      });
+      psPick0();
+      psRefresh();
+    };
+    var openPaperSearch = function (tab) {
+      if (paperSearch.open) return;
+      paperSearch.showModal();
+      psShow(tab);
+    };
+    document.querySelectorAll("[data-paper-search]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        openPaperSearch(b.getAttribute("data-paper-search"));
+      });
+    });
+    psTabs.forEach(function (b) {
+      b.addEventListener("click", function () {
+        psShow(b.getAttribute("data-tab"));
+        psInput.focus();
+      });
+    });
+    psInput.addEventListener("input", psRefresh);
+    psInput.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+      e.preventDefault();
+      psPick(psPicked < 0 && e.key === "ArrowUp" ? -1 : psPicked + (e.key === "ArrowDown" ? 1 : -1), true);
+    });
+    // Enter opens the marked result; with none marked, the results page.
+    psForm.addEventListener("submit", function (e) {
+      var a = psPicked > -1 && psLinks()[psPicked];
+      if (!a) return;
+      e.preventDefault();
+      location.href = a.href;
+    });
+    // The mouse moves the same highlight the arrow keys do, so there is only
+    // ever one. mousemove, not mouseover: a list changing under a resting
+    // mouse must not steal the highlight.
+    paperSearch.addEventListener("mousemove", function (e) {
+      var a = e.target.closest("[data-panel] a");
+      if (!a || a.classList.contains("is-picked")) return;
+      var i = psLinks().indexOf(a);
+      if (i !== -1) psPick(i);
+    });
+    paperSearch.addEventListener("close", function () {
+      psInput.value = "";
+      psRun++;
+    });
+    paperSearch.addEventListener("click", function (e) {
+      // The blank paper around the column, or the esc key cap.
+      if (e.target === paperSearch || e.target.closest(".paper-search__close")) {
+        paperSearch.close();
+      }
+    });
+    // Chrome spends the first Esc on emptying a search field; close right away.
+    paperSearch.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        paperSearch.close();
+      }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (root.getAttribute("data-look") !== "paper") return;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+      e.preventDefault();
+      openPaperSearch("posts");
+    });
   }
 
   /* ---- Mobile navigation -------------------------------------------------- */
@@ -661,6 +976,7 @@
   /* ---- Scroll progress + back-to-top ------------------------------------- */
   var bar = document.querySelector(".scroll-progress");
   var toTop = document.querySelector(".to-top");
+  var paperTop = document.querySelector(".paper-foot__top");
   var ticking = false;
 
   function onScroll() {
@@ -675,6 +991,7 @@
       // Same scroll fraction drives the button's circular progress ring (CSS).
       toTop.style.setProperty("--p", p.toFixed(4));
     }
+    if (paperTop) paperTop.hidden = h < 100;
     ticking = false;
   }
   window.addEventListener(
@@ -695,6 +1012,11 @@
         top: 0,
         behavior: reduceMotion ? "auto" : "smooth",
       });
+    });
+  }
+  if (paperTop) {
+    paperTop.querySelector("button").addEventListener("click", function () {
+      glideTo(0);
     });
   }
 

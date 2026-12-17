@@ -1139,10 +1139,13 @@ h1, h2, h3, h4 {
 .theme-toggle__opt:hover { opacity: 1; color: var(--ink); }
 /* The selected mode's chip — keyed off <html data-theme-mode> (the resolved
    palette stays on data-theme), so it's right before theme.js runs. The :not
-   chain makes System double as the attribute-less (no-JS) resting state. */
+   chain makes System double as the attribute-less (no-JS) resting state.
+   Paper's exclusion sits in :where() so this rule keeps its old specificity
+   and the dark override below still wins. */
 [data-theme-mode="light"] .theme-toggle__opt[data-mode="light"],
 [data-theme-mode="dark"] .theme-toggle__opt[data-mode="dark"],
-:root:not([data-theme-mode="light"]):not([data-theme-mode="dark"]) .theme-toggle__opt[data-mode="system"] {
+[data-theme-mode="paper"] .theme-toggle__opt[data-mode="paper"],
+:root:not([data-theme-mode="light"]):not([data-theme-mode="dark"]):where(:not([data-theme-mode="paper"])) .theme-toggle__opt[data-mode="system"] {
   opacity: 1;
   color: var(--ink);
   /* Ringless glint chip in BOTH polarities — the fill lifts softly toward
@@ -1218,6 +1221,13 @@ h1, h2, h3, h4 {
   display: flex;
   justify-content: center;
 }
+
+/* Paper's own top bar (template-parts/paper-bar.php): shown by paper.css only. */
+.paperbar,
+.paper-home,
+.paper-foot,
+.paper-filed,
+.paper-filters { display: none; }
 
 /* Mobile top bar + toggle (hidden on desktop) */
 .topbar { display: none; }

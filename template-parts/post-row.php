@@ -10,8 +10,13 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+// Paper groups a list by year: the first row of each year carries the label.
+// Search is sorted by best match, so its dates keep their year instead.
+$ta_year     = is_search() ? '' : get_the_date( 'Y' );
+$ta_new_year = $ta_year && the_alpha_is_new_year( $ta_year );
 ?>
-<article <?php post_class( 'post-row' ); ?>>
+<article <?php post_class( 'post-row' ); ?><?php echo $ta_new_year ? ' data-year="' . esc_attr( $ta_year ) . '"' : ''; ?>>
 	<?php if ( get_theme_mod( 'the_alpha_show_featured_listing', true ) ) : ?>
 		<?php $ta_cover_id = the_alpha_thumb_id(); ?>
 		<a class="post-row__media card__media<?php echo $ta_cover_id ? '' : ' card__media--ph'; ?>" href="<?php the_permalink(); ?>" tabindex="-1" aria-hidden="true">
@@ -31,11 +36,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<?php endif; ?>
 
 	<p class="post-row__meta">
-		<time datetime="<?php echo esc_attr( get_the_date( DATE_W3C ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time>
+		<time data-short="<?php echo esc_attr( get_the_date( is_search() ? 'M Y' : 'M d' ) ); ?>" datetime="<?php echo esc_attr( get_the_date( DATE_W3C ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time>
 		<?php
 		$ta_cat_links = get_the_category_list( ', ' );
 		if ( $ta_cat_links ) {
-			echo ' <span class="sep" aria-hidden="true">|</span> ' . wp_kses_post( $ta_cat_links );
+			echo ' <span class="sep" aria-hidden="true">|</span> <span class="post-row__cats">' . wp_kses_post( $ta_cat_links ) . '</span>';
 		}
 		echo ' <span class="sep" aria-hidden="true">|</span> <span class="post-row__readtime">' . esc_html( the_alpha_reading_time() ) . '</span>';
 		?>

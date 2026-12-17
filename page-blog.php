@@ -38,6 +38,7 @@ $ta_q = new WP_Query( $ta_args );
 			<h1 class="page-title screen-reader-text"><?php the_title(); ?></h1>
 			<?php the_alpha_blog_lede( get_the_ID() ); ?>
 		<?php endif; ?>
+		<?php the_alpha_paper_filters(); ?>
 	</div>
 </div>
 

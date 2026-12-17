@@ -61,15 +61,37 @@ while ( have_posts() ) :
 			?>
 		</div>
 
+		<?php $ta_tags = get_the_tags(); ?>
 		<?php
-		$ta_tags = get_the_tags();
+		// Paper's version of the tag row below, with the categories; hidden in the
+		// other looks. It comes first because main.css styles .entry__foot + .related.
+		?>
+		<dl class="paper-filed">
+			<?php if ( $ta_tags ) : ?>
+				<dt><?php esc_html_e( 'Tagged', 'the-alpha' ); ?></dt>
+				<dd>
+					<?php foreach ( (array) $ta_tags as $t ) : ?>
+						<a href="<?php echo esc_url( get_tag_link( $t->term_id ) ); ?>"><b aria-hidden="true">#</b><?php echo esc_html( $t->name ); ?></a>
+					<?php endforeach; ?>
+				</dd>
+			<?php endif; ?>
+			<dt><?php esc_html_e( 'Filed under', 'the-alpha' ); ?></dt>
+			<dd>
+				<?php foreach ( get_the_category() as $t ) : ?>
+					<a href="<?php echo esc_url( get_category_link( $t ) ); ?>"><?php echo esc_html( $t->name ); ?></a>
+				<?php endforeach; ?>
+				<a class="paper-filed__all" href="<?php echo esc_url( the_alpha_page_url( 'blog' ) ); ?>"><?php esc_html_e( 'all posts →', 'the-alpha' ); ?></a>
+			</dd>
+		</dl>
+
+		<?php
 		if ( $ta_tags ) :
 			?>
 			<footer class="entry__foot">
 				<?php
 				foreach ( (array) $ta_tags as $t ) {
 					printf(
-						'<a class="tag-link" href="%s">#%s</a>',
+						'<a class="tag-link" href="%s"><span class="tag-link__hash">#</span>%s</a>',
 						esc_url( get_tag_link( $t->term_id ) ),
 						esc_html( $t->name )
 					);

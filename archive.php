@@ -71,6 +71,7 @@ get_header();
 			}
 			?>
 		<?php endif; ?>
+		<?php the_alpha_paper_filters(); ?>
 	</div>
 </div>
 

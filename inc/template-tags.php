@@ -258,6 +258,246 @@ function the_alpha_social_links( $classname = 'socials' ) {
 }
 
 /**
+ * The look control: System (half-lit disc) / Light / Dark / Paper, all visible
+ * at once as icons; a click selects that look directly. System follows the
+ * visitor's OS live and only ever lands on Light or Dark; Paper is always a
+ * deliberate pick. CSS keys the selected highlight off <html data-theme-mode>,
+ * so it is right before theme.js runs; JS keeps aria-pressed in sync (the
+ * values printed here are the pre-JS placeholder, matching the CSS default of
+ * System). Printed in the sidebar; Paper's own bar has a single exit button.
+ */
+function the_alpha_theme_toggle() {
+	$modes = array(
+		'system' => array(
+			__( 'System theme — follows your device', 'the-alpha' ),
+			'<svg class="icon-system" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm0 2a7 7 0 0 1 0 14z"/></svg>',
+		),
+		'light'  => array(
+			__( 'Light theme', 'the-alpha' ),
+			'<svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0-13a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0V5a1 1 0 0 1 1-1zm0 15a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0v-1a1 1 0 0 1 1-1zM4 12a1 1 0 0 1 1-1h1a1 1 0 1 1 0 2H5a1 1 0 0 1-1-1zm14 0a1 1 0 0 1 1-1h1a1 1 0 1 1 0 2h-1a1 1 0 0 1-1-1zM5.6 5.6a1 1 0 0 1 1.4 0l.7.7a1 1 0 1 1-1.4 1.4l-.7-.7a1 1 0 0 1 0-1.4zm10.7 10.7a1 1 0 0 1 1.4 0l.7.7a1 1 0 1 1-1.4 1.4l-.7-.7a1 1 0 0 1 0-1.4zM18.4 5.6a1 1 0 0 1 0 1.4l-.7.7a1 1 0 1 1-1.4-1.4l.7-.7a1 1 0 0 1 1.4 0zM7.7 16.3a1 1 0 0 1 0 1.4l-.7.7a1 1 0 0 1-1.4-1.4l.7-.7a1 1 0 0 1 1.4 0z"/></svg>',
+		),
+		'dark'   => array(
+			__( 'Dark theme', 'the-alpha' ),
+			'<svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+		),
+		'paper'  => array(
+			__( 'Paper — a quiet look for reading', 'the-alpha' ),
+			'<svg class="icon-paper" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1.5 4.2v1.6h7V7.2zm0 4v1.6h7v-1.6zm0 4v1.6h4.5v-1.6z"/></svg>',
+		),
+	);
+
+	echo '<div class="theme-toggle" role="group" aria-label="' . esc_attr__( 'Site look', 'the-alpha' ) . '">';
+	foreach ( $modes as $mode => $m ) {
+		printf(
+			'<button class="theme-toggle__opt" type="button" data-mode="%1$s" aria-pressed="%2$s" aria-label="%3$s">%4$s</button>',
+			esc_attr( $mode ),
+			'system' === $mode ? 'true' : 'false',
+			esc_attr( $m[0] ),
+			$m[1] // safe: hand-authored inline SVG above.
+		);
+	}
+	echo '</div>';
+}
+
+/**
+ * The office's live "Available now / Away" line. Printed once per page:
+ * theme.js keeps the first one it finds up to date.
+ */
+function the_alpha_office_status() {
+	/*
+	 * Live office availability — derived from the posted hours so the
+	 * "Hours" row reflects reality instead of a static string. Office
+	 * sits in Sylhet (Asia/Dhaka); open Mon–Fri, 09:00–18:00, minus any
+	 * holidays. JS keeps it honest if the page stays open across a
+	 * boundary (theme.js).
+	 */
+	$office_open_h  = 9;
+	$office_close_h = 18;
+	/*
+	 * Days the office is shut even though they fall on a weekday — each a
+	 * Y-m-d date in the office timezone. Edit this list, or hook the
+	 * `the_alpha_office_holidays` filter, e.g.
+	 *   add_filter( 'the_alpha_office_holidays', fn() => array( '2026-12-16' ) );
+	 */
+	$office_holidays = array_values( (array) apply_filters( 'the_alpha_office_holidays', array() ) );
+
+	$office_now = new DateTimeImmutable( 'now', new DateTimeZone( 'Asia/Dhaka' ) );
+
+	// A working day = Mon–Fri AND not a listed holiday.
+	$office_is_working = static function ( DateTimeImmutable $d ) use ( $office_holidays ) {
+		return (int) $d->format( 'N' ) <= 5 && ! in_array( $d->format( 'Y-m-d' ), $office_holidays, true );
+	};
+
+	$office_min           = (int) $office_now->format( 'G' ) * 60 + (int) $office_now->format( 'i' );
+	$office_today_holiday = in_array( $office_now->format( 'Y-m-d' ), $office_holidays, true );
+	$office_is_open       = ( $office_is_working( $office_now )
+		&& $office_min >= $office_open_h * 60 && $office_min < $office_close_h * 60 );
+
+	if ( $office_is_open ) {
+		$office_status_label = __( 'Available now', 'the-alpha' );
+	} elseif ( $office_today_holiday ) {
+		$office_status_label = __( 'Holiday', 'the-alpha' );
+	} else {
+		$office_status_label = __( 'Away', 'the-alpha' );
+	}
+
+	$office_reopen = '';
+	if ( ! $office_is_open ) {
+		// Walk forward to the next working day's opening (skips weekends
+		// and holidays — up to a fortnight to clear a holiday cluster).
+		for ( $i = 0; $i <= 14; $i++ ) {
+			$cand = $office_now->modify( "+{$i} day" )->setTime( $office_open_h, 0 );
+			if ( $office_is_working( $cand ) && $cand > $office_now ) {
+				$days = (int) $office_now->setTime( 0, 0 )->diff( $cand->setTime( 0, 0 ) )->format( '%a' );
+				if ( 0 === $days ) {
+					$office_reopen = __( 'opens 09:00', 'the-alpha' );
+				} elseif ( 1 === $days ) {
+					$office_reopen = __( 'opens tomorrow, 09:00', 'the-alpha' );
+				} else {
+					/* translators: %s: weekday name, e.g. Monday. */
+					$office_reopen = sprintf( __( 'opens %s, 09:00', 'the-alpha' ), $cand->format( 'l' ) );
+				}
+				break;
+			}
+		}
+	}
+	?>
+	<span class="contact__status <?php echo $office_is_open ? 'is-open' : 'is-closed'; ?>"
+		data-tz="Asia/Dhaka" data-open="<?php echo esc_attr( $office_open_h ); ?>" data-close="<?php echo esc_attr( $office_close_h ); ?>"
+		data-holidays="<?php echo esc_attr( implode( ',', $office_holidays ) ); ?>"
+		data-label-open="<?php esc_attr_e( 'Available now', 'the-alpha' ); ?>"
+		data-label-away="<?php esc_attr_e( 'Away', 'the-alpha' ); ?>"
+		data-label-holiday="<?php esc_attr_e( 'Holiday', 'the-alpha' ); ?>">
+		<span class="contact__status-dot" aria-hidden="true"></span>
+		<span class="contact__status-text"><?php echo esc_html( $office_status_label ); ?></span>
+		<?php if ( ! $office_is_open && $office_reopen ) : ?>
+			<span class="contact__status-detail">· <?php echo esc_html( $office_reopen ); ?></span>
+		<?php endif; ?>
+	</span>
+	<?php
+}
+
+/**
+ * Whether this year differs from the one asked about last, i.e. whether a post
+ * list has reached its first post of a year.
+ *
+ * @param string $year Four-digit year.
+ * @return bool
+ */
+function the_alpha_is_new_year( $year ) {
+	static $last = '';
+	$new  = $year !== $last;
+	$last = $year;
+	return $new;
+}
+
+/**
+ * Paper look: All · Technology · Perfumery · more above the post lists,
+ * standing in for the blog sidebar that Paper leaves out. "more" opens the
+ * categories in the search panel; on a category, tag or author page it carries
+ * that page's name instead. Hidden in the other looks.
+ */
+function the_alpha_paper_filters() {
+	$topic = the_alpha_blog_topic();
+	$other = is_archive() ? wp_strip_all_tags( is_author() ? get_the_author_meta( 'display_name', get_queried_object_id() ) : the_alpha_archive_crumb_label() ) : '';
+	$items = array(
+		array( __( 'All', 'the-alpha' ), the_alpha_page_url( 'blog' ), ! $topic && ! $other ),
+		array( __( 'Technology', 'the-alpha' ), the_alpha_tech_url(), 'technology' === $topic ),
+		array( __( 'Perfumery', 'the-alpha' ), the_alpha_topic_url( 'perfumery' ), 'perfumery' === $topic ),
+	);
+	echo '<nav class="paper-filters" aria-label="' . esc_attr__( 'Posts by topic', 'the-alpha' ) . '">';
+	foreach ( $items as $i ) {
+		printf(
+			'<a href="%s"%s>%s</a>',
+			esc_url( $i[1] ),
+			$i[2] ? ' aria-current="page"' : '',
+			esc_html( $i[0] )
+		);
+	}
+	printf(
+		'<button type="button" data-paper-search="%s" aria-haspopup="dialog"%s>%s</button></nav>',
+		is_tag() ? 'tags' : 'categories',
+		$other ? ' class="is-on"' : '',
+		$other ? esc_html( $other ) : esc_html__( 'more', 'the-alpha' ) . ' <svg width="16" height="4" viewBox="0 0 16 4" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.8"/><circle cx="8" cy="2" r="1.8"/><circle cx="14" cy="2" r="1.8"/></svg>'
+	);
+}
+
+/**
+ * Paper's own pages. In Light and Dark, Home is one long page with About and
+ * Contact as sections; in Paper they are pages of their own, /about/ and
+ * /contact/. The server sends everyone the same cached HTML, so the switch is
+ * made in the browser: the_alpha_paper_route() sends Light and Dark visitors
+ * to the Home section, and Paper visitors of /#about to /about/.
+ *
+ * Each address is the front page underneath, so its canonical stays Home.
+ */
+add_action( 'init', function () {
+	add_rewrite_tag( '%ta_page%', '(about|contact)' );
+	add_rewrite_rule( '^(about|contact)/?$', 'index.php?ta_page=$matches[1]', 'top' );
+} );
+
+add_filter( 'request', function ( $vars ) {
+	if ( isset( $vars['ta_page'] ) ) {
+		// Only our two addresses; ?ta_page=anything is just Home.
+		if ( ! in_array( $vars['ta_page'], array( 'about', 'contact' ), true ) ) {
+			unset( $vars['ta_page'] );
+			return $vars;
+		}
+		$vars['page_id'] = (int) get_option( 'page_on_front' );
+	}
+	return $vars;
+} );
+
+/** @return string 'about' or 'contact' on Paper's own pages, else ''. */
+function the_alpha_paper_page() {
+	return (string) get_query_var( 'ta_page' );
+}
+
+add_filter( 'redirect_canonical', function ( $url ) {
+	return the_alpha_paper_page() ? false : $url;
+} );
+
+add_filter( 'template_include', function ( $template ) {
+	return the_alpha_paper_page() ? THE_ALPHA_DIR . '/paper-page.php' : $template;
+} );
+
+add_filter( 'body_class', function ( $classes ) {
+	if ( the_alpha_paper_page() ) {
+		$classes   = array_diff( $classes, array( 'home' ) );
+		$classes[] = 'is-paper-page';
+	}
+	return $classes;
+} );
+
+add_filter( 'document_title_parts', function ( $parts ) {
+	$page = the_alpha_paper_page();
+	if ( $page ) {
+		$parts = array(
+			'title' => 'about' === $page ? __( 'About', 'the-alpha' ) : __( 'Contact', 'the-alpha' ),
+			'site'  => get_bloginfo( 'name' ),
+		);
+	}
+	return $parts;
+} );
+
+/** Runs right after the look is known (wp_head 1), before anything paints. */
+function the_alpha_paper_route() {
+	$page = the_alpha_paper_page();
+	if ( $page ) {
+		$to = wp_json_encode( home_url( '/#' . $page ) );
+		echo "<script>if(document.documentElement.getAttribute('data-look')!=='paper'){location.replace({$to});}</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON.
+	} elseif ( is_front_page() ) {
+		$map = wp_json_encode( array(
+			'#about'   => home_url( user_trailingslashit( '/about' ) ),
+			'#contact' => home_url( user_trailingslashit( '/contact' ) ),
+			'#blog'    => the_alpha_page_url( 'blog' ),
+		) );
+		echo "<script>(function(){var to={$map}[location.hash];if(to&&document.documentElement.getAttribute('data-look')==='paper'){location.replace(to);}})();</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON.
+	}
+}
+add_action( 'wp_head', 'the_alpha_paper_route', 1 );
+
+/**
  * Estimated reading time for the current post.
  *
  * @return string e.g. "4 min read"
@@ -348,7 +588,7 @@ function the_alpha_post_meta_single() {
 	printf(
 		'<span class="post-meta-single__item post-meta-single__date">%s<time datetime="%s">%s</time></span>',
 		$date_icon,
-		esc_attr( get_the_date( DATE_W3C ) ),
+		esc_attr( get_the_date( DATE_W3C ) ) . '" data-short="' . esc_attr( get_the_date( 'd F Y' ) ),
 		esc_html( get_the_date() )
 	);
 
@@ -489,7 +729,7 @@ function the_alpha_card_meta() {
 		'<div class="card__meta">%s<span>%s</span><span class="dot" aria-hidden="true">&middot;</span><time datetime="%s">%s</time></div>',
 		$clock_icon, // safe: hand-authored inline SVG above.
 		esc_html( the_alpha_reading_time() ),
-		esc_attr( get_the_date( DATE_W3C ) ),
+		esc_attr( get_the_date( DATE_W3C ) ) . '" data-short="' . esc_attr( get_the_date( 'M d' ) ),
 		esc_html( get_the_date( $format ) )
 	);
 }
@@ -703,11 +943,11 @@ add_action( 'init', 'the_alpha_tech_rewrite' );
 
 /** Flush the rules once when this version of them first loads. */
 function the_alpha_tech_rewrite_flush() {
-	if ( '2' === get_option( 'the_alpha_tech_rewrite_v' ) ) {
+	if ( '3' === get_option( 'the_alpha_tech_rewrite_v' ) ) {
 		return;
 	}
 	flush_rewrite_rules( false );
-	update_option( 'the_alpha_tech_rewrite_v', '2', false );
+	update_option( 'the_alpha_tech_rewrite_v', '3', false );
 }
 add_action( 'init', 'the_alpha_tech_rewrite_flush', 99 );
 
@@ -766,7 +1006,7 @@ function the_alpha_topic_label( $slug ) {
 /** A topic list's heading and standfirst, shared by both Blog templates. */
 function the_alpha_topic_head( $slug ) {
 	/* translators: %s: topic name, e.g. Technology. */
-	echo '<h1 class="page-title page-title--archive">' . esc_html( sprintf( __( 'Topic: %s', 'the-alpha' ), the_alpha_topic_label( $slug ) ) ) . '</h1>';
+	echo '<h1 class="page-title page-title--archive">' . sprintf( esc_html__( 'Topic: %s', 'the-alpha' ), '<span>' . esc_html( the_alpha_topic_label( $slug ) ) . '</span>' ) . '</h1>';
 	$desc = the_alpha_topic_description( $slug );
 	if ( $desc ) {
 		echo '<div class="lede page-lede"><p>' . esc_html( $desc ) . '</p></div>';

@@ -19,6 +19,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CSS = [
   "assets/css/fonts.css",
   "assets/css/main.css",
+  "assets/css/paper.css",
   "assets/css/editor.css",
 ];
 const JS = ["assets/js/theme.js"];
