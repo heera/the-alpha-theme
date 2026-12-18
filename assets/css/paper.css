@@ -89,6 +89,7 @@
   --paper-gutter: 20px;
   --paper-bar: 73px;
   --paper-top: 39px;      /* menu bar to the first thing on every page */
+  --paper-h1: 30px;       /* page titles: Blog, About, Search, the panels; smaller on phones */
 
   --sidebar-w: 0px;
   scroll-padding-top: calc(var(--paper-bar) + 17px);
@@ -457,7 +458,7 @@
 /* ----- Page headings and intro lines ------------------------------------- */
 :root[data-look="paper"] body:not(.single) .page-title {
   margin: 0;
-  font-size: 30px;
+  font-size: var(--paper-h1);
   line-height: 1.2;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -465,7 +466,7 @@
 }
 /* "Category: PHP" reads "PHP": the prefix is bare text, the name is a span. */
 :root[data-look="paper"] .page-head .page-title:has(> span) { font-size: 0; }
-:root[data-look="paper"] .page-head .page-title > span { font-size: 30px; }
+:root[data-look="paper"] .page-head .page-title > span { font-size: var(--paper-h1); }
 /* The Blog page's heading is screen-reader-only elsewhere; Paper shows it. */
 :root[data-look="paper"] .page-head .page-title.screen-reader-text {
   position: static !important;
@@ -758,7 +759,7 @@
 
 /* About: titled chapters in one column, no numbers (his call, 2026-12-17) */
 :root[data-look="paper"] .paper-page { padding-top: calc(var(--paper-bar) + var(--paper-top)); padding-bottom: 40px; }
-:root[data-look="paper"] .paper-page h1 { font-size: 30px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; text-transform: none; }
+:root[data-look="paper"] .paper-page h1 { font-size: var(--paper-h1); line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; text-transform: none; }
 :root[data-look="paper"] .paper-page .paper-page__lede { margin-top: 8px; font-size: 17px; color: var(--ink-soft); }
 :root[data-look="paper"] .paper-page .paper-chapter { margin-top: 34px; }
 :root[data-look="paper"] .paper-page .paper-chapter + .paper-chapter { margin-top: 56px; }
@@ -833,11 +834,11 @@
 @media (max-width: 819px) {
   :root[data-look="paper"] .paper-page--contact { --u: 0.82px; max-width: calc(var(--paper-col) + 2 * var(--paper-gutter)); }
   :root[data-look="paper"] .paper-page--contact .paper-talk { padding: 44px 0 36px; }
-  :root[data-look="paper"] .paper-page--contact .paper-talk h1 { white-space: normal; font-size: clamp(36px, 10.4vw, 54px); text-wrap: balance; }
+  :root[data-look="paper"] .paper-page--contact .paper-talk h1 { white-space: normal; font-size: clamp(30px, 8vw, 54px); text-wrap: balance; }
   :root[data-look="paper"] .paper-page--contact .paper-talk :is(.paper-talk__lede, .paper-talk__more) { max-width: none; font-size: clamp(17px, 2.6vw, 18px); }
-  :root[data-look="paper"] .paper-page--contact .paper-talk .paper-talk__lede { font-size: clamp(20px, 3.2vw, 24px); }
+  :root[data-look="paper"] .paper-page--contact .paper-talk .paper-talk__lede { font-size: clamp(18px, 3.2vw, 24px); }
   :root[data-look="paper"] .paper-page--contact .paper-way { padding: 22px 22px 20px; }
-  :root[data-look="paper"] .paper-page--contact .paper-way h2 { font-size: 23.5px; }
+  :root[data-look="paper"] .paper-page--contact .paper-way h2 { font-size: clamp(20px, 5.5vw, 23.5px); }
   :root[data-look="paper"] .paper-page--contact .paper-way__for { max-width: none; font-size: 16px; }
   :root[data-look="paper"] .paper-page--contact .paper-way li { grid-template-columns: 34px minmax(0, 1fr); gap: 0 14px; font-size: 17px; }
   :root[data-look="paper"] .paper-page--contact .paper-way li + li { margin-top: 14px; }
@@ -1153,7 +1154,7 @@
   margin-bottom: 26px;
   padding: 0 60px 16px 0;
   border-bottom: 1px solid var(--border);
-  font-size: 30px;
+  font-size: var(--paper-h1);
   line-height: 1.2;
   font-weight: 700;
 }
@@ -1169,7 +1170,11 @@
   :root[data-look="paper"] .admin-bar .paperbar { top: 46px; }
 }
 @media (max-width: 740px) {
-  :root[data-look="paper"] { --paper-bar: 93px; --paper-top: 28px; }
+  /* Phones: titles scale with the screen, from 26px on 320px up to the full size. */
+  :root[data-look="paper"] { --paper-bar: 93px; --paper-top: 28px; --paper-h1: clamp(26px, 7vw, 30px); }
+  :root[data-look="paper"] body.single .page-title,
+  :root[data-look="paper"] .prose h2 { font-size: clamp(21px, 5.6vw, 24px); }
+  :root[data-look="paper"] .lost .lost__code { font-size: clamp(64px, 18vw, 96px); }
   :root[data-look="paper"] .paperbar__row {
     flex-wrap: wrap;
     padding-block: 10px 6px;
@@ -1204,7 +1209,7 @@
   :root[data-look="paper"] .paper-landing .paper-pic { grid-row: 1; padding-bottom: 14px; } /* outranks the figure reset */
   :root[data-look="paper"] .paper-pic__tint { flex: none; width: 240px; margin: -22px auto 0; aspect-ratio: 3 / 4; }
   :root[data-look="paper"] .paper-name { grid-row: 2; min-height: 0; padding: 0 0 24px; }
-  :root[data-look="paper"] .paper-name .paper-name__title { font-size: clamp(32px, 10vw, 46px); }
+  :root[data-look="paper"] .paper-name .paper-name__title { font-size: clamp(30px, 8vw, 46px); }
   :root[data-look="paper"] .paper-elsewhere { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(130px, 46%), 1fr)); gap: 10px 8%; }
   :root[data-look="paper"] .paper-name__tag { font-size: clamp(13px, calc((100vw - 82px) / 21.8), 20px); } /* the three roles on one line */
   :root[data-look="paper"] .paper-screen2 { gap: 60px; padding-top: 60px; }
