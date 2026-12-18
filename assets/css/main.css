@@ -1168,30 +1168,23 @@ h1, h2, h3, h4 {
   background: rgba(222, 222, 222, 0.08);
 }
 
-/* The colour icons and "Quiet Haven" on one row: the row takes the place
-   (and the top margin) the colour icons had alone, so nothing below moves. */
-.look-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.9rem;
-  margin-top: 1.67rem;
-}
-.look-row .theme-toggle { margin: 0; }
-/* The way into the Paper theme: a quiet text button beside the colour icons,
-   in the colophon's mono, so it reads as a choice of theme, not a colour. */
+/* "Quiet Haven", the way into the Paper theme: a quiet text button under the
+   colour icons, in the colophon's mono, so it reads as a choice of theme, not
+   a colour. */
 .theme-switch {
   display: flex;
   align-items: center;
   gap: 0.4rem;
+  margin: 0.8rem auto 0;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.64rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ink-dim);
   transition: color var(--t-fast);
 }
 .theme-switch:hover { color: var(--accent); }
+.theme-switch svg { width: 11px; height: 11px; }
 
 .colophon-mini {
   margin-top: 1.2rem;
@@ -5741,7 +5734,7 @@ body.drawer-open { overflow: hidden; }
   .brand__avatar { margin-top: 2.3rem; }
   .sidebar .nav { margin-top: 1.9rem; margin-bottom: 0.9rem; }
   .sidebar__foot { padding-top: 0.9rem; margin-bottom: 1rem; }
-  .look-row { margin-top: 0.9rem; }
+  .theme-toggle { margin-top: 0.9rem; }
   .colophon-mini { margin-top: 0.7rem; }
   .brand__desc { margin-top: 0.3rem; }
 
@@ -6518,4 +6511,44 @@ body.error404 .layout { min-height: 0; }
     scrollbar-width: thin;
     scrollbar-color: var(--scroll-thumb) transparent;
   }
+}
+
+/* ⭐ HIS CALL, 2026-12-18: short screens (13-inch laptops) fit the whole
+   sidebar without a scroll bar. Every gap eases down with the window's height
+   from 900px tall (exactly the values above, so taller screens are unchanged)
+   to its minimum at 640px tall. Desktop only: the drawer has its own fit. */
+@media (min-width: 1025px) {
+  .sidebar {
+    padding-top: clamp(22px, calc(-18.37px + 6.308vh), 38.4px);
+    padding-bottom: clamp(12px, calc(-60.70px + 11.360vh), 41.536px);
+  }
+  .brand__avatar {
+    margin-top: clamp(22px, calc(-10.49px + 5.077vh), 35.2px);
+  }
+  .sidebar .nav {
+    margin-top: clamp(17px, calc(-15.98px + 5.154vh), 30.4px);
+    margin-bottom: clamp(17px, calc(-27.80px + 7.000vh), 35.2px);
+  }
+  .sidebar .nav__link {
+    padding-top: clamp(9.5px, calc(-0.59px + 1.577vh), 13.6px);
+    padding-bottom: clamp(9.5px, calc(-0.59px + 1.577vh), 13.6px);
+  }
+  .sidebar__foot {
+    padding-top: clamp(12px, calc(-21.48px + 5.231vh), 25.6px);
+    margin-bottom: clamp(14px, calc(-28.93px + 6.708vh), 31.44px);
+  }
+  .sidebar .theme-toggle {
+    margin-top: clamp(17px, calc(-6.93px + 3.738vh), 26.72px);
+  }
+  .sidebar .theme-switch {
+    margin-top: clamp(8px, calc(-3.82px + 1.846vh), 12.8px);
+  }
+  .sidebar .colophon-mini {
+    margin-top: clamp(11px, calc(-9.18px + 3.154vh), 19.2px);
+  }
+}
+/* Shortest laptop windows: the medallion shrinks a little too. zoom scales its
+   reticle and orbit ring with it, which width/height would not. */
+@media (min-width: 1025px) and (max-height: 740px) {
+  .brand__avatar { zoom: 0.82; }
 }

@@ -107,11 +107,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<div class="sidebar__foot">
 			<?php the_alpha_social_links( 'socials' ); ?>
 
-			<?php // Colour and theme share one row, so the sidebar is no taller. ?>
-			<div class="look-row">
-				<?php the_alpha_theme_toggle(); ?>
-				<?php the_alpha_paper_switch(); ?>
-			</div>
+			<?php the_alpha_theme_toggle(); ?>
+			<?php the_alpha_paper_switch(); ?>
 
 			<p class="colophon-mini">
 				<span class="colophon-mini__line"><?php the_alpha_copyright( true ); ?></span>
