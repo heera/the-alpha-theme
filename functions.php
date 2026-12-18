@@ -310,16 +310,25 @@ function the_alpha_customize_register( $wp_customize ) {
 		),
 	) );
 
-	$wp_customize->add_setting( 'the_alpha_mobile_light', array(
-		'default'           => true,
-		'sanitize_callback' => 'the_alpha_sanitize_bool',
+	// Replaces the old "Light theme by default on phones" checkbox; its saved
+	// value carries over (see the_alpha_mobile_scheme()).
+	$wp_customize->add_setting( 'the_alpha_mobile_scheme', array(
+		'default'           => the_alpha_mobile_scheme(),
+		'sanitize_callback' => 'the_alpha_sanitize_mobile_scheme',
 		'transport'         => 'refresh',
 	) );
-	$wp_customize->add_control( 'the_alpha_mobile_light', array(
-		'label'       => __( 'Light theme by default on phones', 'the-alpha' ),
-		'description' => __( 'First-time visitors on small screens (≤760px) land on the light theme regardless of the default above. Visitors can still toggle, and their choice persists.', 'the-alpha' ),
+	$wp_customize->add_control( 'the_alpha_mobile_scheme', array(
+		'label'       => __( 'Default theme on phones', 'the-alpha' ),
+		'description' => __( 'What first-time visitors on small screens (760px wide or less) see. Visitors can still switch, and their choice is remembered.', 'the-alpha' ),
 		'section'     => 'the_alpha_options',
-		'type'        => 'checkbox',
+		'type'        => 'select',
+		'choices'     => array(
+			'same'  => __( 'Same as the default above', 'the-alpha' ),
+			'auto'  => __( 'System (follow the phone)', 'the-alpha' ),
+			'light' => __( 'Light', 'the-alpha' ),
+			'dark'  => __( 'Dark', 'the-alpha' ),
+			'paper' => __( 'Quiet Haven', 'the-alpha' ),
+		),
 	) );
 
 	$wp_customize->add_setting( 'the_alpha_show_featured_listing', array(
@@ -413,6 +422,24 @@ function the_alpha_sanitize_scheme( $value ) {
 	return in_array( $value, $allowed, true ) ? $value : 'auto';
 }
 
+function the_alpha_sanitize_mobile_scheme( $value ) {
+	$allowed = array( 'same', 'auto', 'dark', 'light', 'paper' );
+	return in_array( $value, $allowed, true ) ? $value : 'same';
+}
+
+/**
+ * The phones' default theme. Until it is saved once, it follows the old
+ * "Light theme by default on phones" checkbox (on by default): on = light,
+ * off = same as the main default.
+ */
+function the_alpha_mobile_scheme() {
+	$saved = get_theme_mod( 'the_alpha_mobile_scheme', null );
+	if ( null !== $saved ) {
+		return the_alpha_sanitize_mobile_scheme( $saved );
+	}
+	return get_theme_mod( 'the_alpha_mobile_light', true ) ? 'light' : 'same';
+}
+
 function the_alpha_sanitize_bool( $value ) {
 	return (bool) $value;
 }
@@ -450,9 +477,10 @@ function the_alpha_default_home_description() {
  *      listens for prefers-color-scheme flips in system mode only). Visitors
  *      from the old two-state toggle stored the same 'light'/'dark' strings,
  *      so their pick carries over as a pinned mode unchanged.
- *   2. Nothing stored (cold start): phones (viewport <= 760px) land on light
- *      when the "Light theme by default on phones" Customizer option is on;
- *      otherwise the Customizer default (dark / light / auto — auto shows as
+ *   2. Nothing stored (cold start): phones (viewport <= 760px) land on the
+ *      Customizer's "Default theme on phones" (System / Light / Dark / Quiet
+ *      Haven = paper) unless it is "Same as the default above"; everyone else
+ *      gets the Customizer default (dark / light / auto — auto shows as
  *      "system"). The cold-start mode is displayed but NOT persisted; only a
  *      click on the control writes the key.
  *   3. Final fallback: dark.
@@ -460,10 +488,11 @@ function the_alpha_default_home_description() {
  */
 function the_alpha_no_fouc() {
 	$default_scheme = the_alpha_sanitize_scheme( get_theme_mod( 'the_alpha_default_scheme', 'auto' ) );
-	$mobile_light   = (bool) the_alpha_sanitize_bool( get_theme_mod( 'the_alpha_mobile_light', true ) );
+	$mobile_scheme  = the_alpha_mobile_scheme();
+	$mobile_mode    = 'same' === $mobile_scheme ? '' : ( 'auto' === $mobile_scheme ? 'system' : $mobile_scheme );
 	?>
 <script>
-(function(){var d=document.documentElement;d.classList.add('js');try{var mq=window.matchMedia;var os=mq&&mq('(prefers-color-scheme: light)').matches?'light':'dark';var m=localStorage.getItem('the-alpha-theme');if(m!=='light'&&m!=='dark'&&m!=='system'&&m!=='paper'){if(<?php echo $mobile_light ? 'true' : 'false'; ?>&&mq&&mq('(max-width: 760px)').matches){m='light';}else{var def=<?php echo wp_json_encode( $default_scheme ); ?>;m=(def==='auto')?'system':def;}}d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',m==='system'?os:(m==='paper'?'light':m));if(m==='paper'){d.setAttribute('data-look','paper');}}catch(e){d.setAttribute('data-theme-mode','dark');d.setAttribute('data-theme','dark');}})();
+(function(){var d=document.documentElement;d.classList.add('js');try{var mq=window.matchMedia;var os=mq&&mq('(prefers-color-scheme: light)').matches?'light':'dark';var m=localStorage.getItem('the-alpha-theme');if(m!=='light'&&m!=='dark'&&m!=='system'&&m!=='paper'){var mob=<?php echo wp_json_encode( $mobile_mode ); ?>;if(mob&&mq&&mq('(max-width: 760px)').matches){m=mob;}else{var def=<?php echo wp_json_encode( $default_scheme ); ?>;m=(def==='auto')?'system':def;}}d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',m==='system'?os:(m==='paper'?'light':m));if(m==='paper'){d.setAttribute('data-look','paper');}}catch(e){d.setAttribute('data-theme-mode','dark');d.setAttribute('data-theme','dark');}})();
 </script>
 <script>
 /* Scrollbar probe. Adds html.classic-scrollbars when the platform draws an
