@@ -846,8 +846,15 @@
 }
 @media (max-width: 740px) {
   :root[data-look="paper"] .paper-page--contact .paper-ways { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  :root[data-look="paper"] .paper-page--contact .paper-strip { grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 8px; margin-top: 14px; padding: 18px 22px; }
+  /* Phones: the status card slims to one row, status and mood; the note
+     waits for wider screens (his pick, 2026-12-18). Below ~400px the mood
+     drops under the status. */
+  :root[data-look="paper"] .paper-page--contact .paper-strip { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; min-height: 0; margin-top: 14px; padding: 12px 18px; }
   :root[data-look="paper"] .paper-page--contact .paper-strip p + p::before { display: none; }
+  :root[data-look="paper"] .paper-page--contact .paper-strip .contact__status { gap: 8px; font-size: 11px; }
+  :root[data-look="paper"] .paper-page--contact .paper-strip .contact__status-dot { width: 10px; height: 10px; }
+  :root[data-look="paper"] .paper-page--contact .paper-strip__mood { font-size: 15px; }
+  :root[data-look="paper"] .paper-page--contact .paper-strip__note { display: none; }
 }
 
 /* Tags and categories, in the search panel */
@@ -1168,8 +1175,17 @@
     padding-block: 10px 6px;
   }
   :root[data-look="paper"] .paperbar__brand img { width: 40px; height: 40px; }
-  :root[data-look="paper"] .paperbar__nav { order: 3; width: 100%; gap: 20px; }
+  /* The name has the first row to itself; the menu, Search and "Vibrant
+     Studio" share the second. */
+  :root[data-look="paper"] .paperbar__brand { flex-basis: 100%; }
+  :root[data-look="paper"] .paperbar__nav { flex: 1; gap: 20px; }
   :root[data-look="paper"] .paperbar__nav .paperbar__search { margin-left: auto; padding-left: 0; border-left: 0; }
+  /* Footer: centred; the icons spread across the top, easy to tap, then the
+     pages, the copyright and the AI files, each a short line. */
+  :root[data-look="paper"] .paper-foot { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+  :root[data-look="paper"] .paper-foot__social { order: -1; align-self: stretch; justify-content: space-between; margin: 0 -5px 6px; }
+  :root[data-look="paper"] .paper-foot__copy { order: 2; font-size: 11px; }
+  :root[data-look="paper"] .paper-foot__machines { order: 3; font-size: 11px; opacity: 0.75; }
   :root[data-look="paper"] body.single .entry .prose { font-size: 17px; }
   :root[data-look="paper"] .paper-search input { font-size: 19px; }
   :root[data-look="paper"] .card--related .card__body {
@@ -1213,16 +1229,23 @@
 @media (max-width: 480px) {
   /* Phones: the tagline gives its room to "Vibrant Studio". */
   :root[data-look="paper"] .paperbar__brand small { display: none; }
+  /* Search keeps its icon; the word stays for screen readers. */
+  :root[data-look="paper"] .paperbar__search > span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+  :root[data-look="paper"] .paperbar__nav { gap: 18px; }
 }
 @media (max-width: 400px) {
-  /* Small phones (360px): keep "Vibrant Studio" on the name's row. */
+  /* Small phones: a compact "Vibrant Studio", so it fits the menu row. */
   :root[data-look="paper"] .paperbar__row { column-gap: 10px; }
   :root[data-look="paper"] .paperbar__brand { gap: 10px; }
   :root[data-look="paper"] .paperbar__brand img { width: 36px; height: 36px; }
   :root[data-look="paper"] .paperbar__pill { gap: 5px; padding: 4px 9px 4px 8px; font-size: 11px; }
 }
-@media (max-width: 350px) {
-  /* The smallest phones: the sparkle alone; its label still names it. */
+@media (max-width: 370px) {
+  /* 360px and smaller: the sparkle alone, so the menu row stays whole; its
+     label still names it. */
   :root[data-look="paper"] .paperbar__pill > span { display: none; }
   :root[data-look="paper"] .paperbar__pill { padding: 6px; }
 }
