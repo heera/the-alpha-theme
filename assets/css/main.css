@@ -1139,13 +1139,10 @@ h1, h2, h3, h4 {
 .theme-toggle__opt:hover { opacity: 1; color: var(--ink); }
 /* The selected mode's chip — keyed off <html data-theme-mode> (the resolved
    palette stays on data-theme), so it's right before theme.js runs. The :not
-   chain makes System double as the attribute-less (no-JS) resting state.
-   Paper's exclusion sits in :where() so this rule keeps its old specificity
-   and the dark override below still wins. */
+   chain makes System double as the attribute-less (no-JS) resting state. */
 [data-theme-mode="light"] .theme-toggle__opt[data-mode="light"],
 [data-theme-mode="dark"] .theme-toggle__opt[data-mode="dark"],
-[data-theme-mode="paper"] .theme-toggle__opt[data-mode="paper"],
-:root:not([data-theme-mode="light"]):not([data-theme-mode="dark"]):where(:not([data-theme-mode="paper"])) .theme-toggle__opt[data-mode="system"] {
+:root:not([data-theme-mode="light"]):not([data-theme-mode="dark"]) .theme-toggle__opt[data-mode="system"] {
   opacity: 1;
   color: var(--ink);
   /* Ringless glint chip in BOTH polarities — the fill lifts softly toward
@@ -1170,6 +1167,31 @@ h1, h2, h3, h4 {
 [data-theme="dark"]:not([data-theme-mode="light"]):not([data-theme-mode="dark"]) .theme-toggle__opt[data-mode="system"] {
   background: rgba(222, 222, 222, 0.08);
 }
+
+/* The colour icons and "Quiet Haven" on one row: the row takes the place
+   (and the top margin) the colour icons had alone, so nothing below moves. */
+.look-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  margin-top: 1.67rem;
+}
+.look-row .theme-toggle { margin: 0; }
+/* The way into the Paper theme: a quiet text button beside the colour icons,
+   in the colophon's mono, so it reads as a choice of theme, not a colour. */
+.theme-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  transition: color var(--t-fast);
+}
+.theme-switch:hover { color: var(--accent); }
 
 .colophon-mini {
   margin-top: 1.2rem;
@@ -5719,7 +5741,7 @@ body.drawer-open { overflow: hidden; }
   .brand__avatar { margin-top: 2.3rem; }
   .sidebar .nav { margin-top: 1.9rem; margin-bottom: 0.9rem; }
   .sidebar__foot { padding-top: 0.9rem; margin-bottom: 1rem; }
-  .theme-toggle { margin-top: 0.9rem; }
+  .look-row { margin-top: 0.9rem; }
   .colophon-mini { margin-top: 0.7rem; }
   .brand__desc { margin-top: 0.3rem; }
 

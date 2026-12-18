@@ -258,13 +258,13 @@ function the_alpha_social_links( $classname = 'socials' ) {
 }
 
 /**
- * The look control: System (half-lit disc) / Light / Dark / Paper, all visible
- * at once as icons; a click selects that look directly. System follows the
- * visitor's OS live and only ever lands on Light or Dark; Paper is always a
- * deliberate pick. CSS keys the selected highlight off <html data-theme-mode>,
+ * The colour control: System (half-lit disc) / Light / Dark, all visible at
+ * once as icons; a click selects that palette in place. System follows the
+ * visitor's OS live. CSS keys the selected highlight off <html data-theme-mode>,
  * so it is right before theme.js runs; JS keeps aria-pressed in sync (the
  * values printed here are the pre-JS placeholder, matching the CSS default of
- * System). Printed in the sidebar; Paper's own bar has a single exit button.
+ * System). Paper is not a colour but a theme of its own: see
+ * the_alpha_paper_switch().
  */
 function the_alpha_theme_toggle() {
 	$modes = array(
@@ -280,13 +280,9 @@ function the_alpha_theme_toggle() {
 			__( 'Dark theme', 'the-alpha' ),
 			'<svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
 		),
-		'paper'  => array(
-			__( 'Paper — a quiet look for reading', 'the-alpha' ),
-			'<svg class="icon-paper" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1.5 4.2v1.6h7V7.2zm0 4v1.6h7v-1.6zm0 4v1.6h4.5v-1.6z"/></svg>',
-		),
 	);
 
-	echo '<div class="theme-toggle" role="group" aria-label="' . esc_attr__( 'Site look', 'the-alpha' ) . '">';
+	echo '<div class="theme-toggle" role="group" aria-label="' . esc_attr__( 'Colour theme', 'the-alpha' ) . '">';
 	foreach ( $modes as $mode => $m ) {
 		printf(
 			'<button class="theme-toggle__opt" type="button" data-mode="%1$s" aria-pressed="%2$s" aria-label="%3$s">%4$s</button>',
@@ -297,6 +293,21 @@ function the_alpha_theme_toggle() {
 		);
 	}
 	echo '</div>';
+}
+
+/**
+ * "Quiet Haven", the way into the Paper theme, under the colour icons. Paper
+ * has its own pages and links, so it is a choice of theme, not a fourth colour:
+ * theme.js loads the same page in Paper. Paper's bar has the way back, "Vibrant
+ * Studio".
+ */
+function the_alpha_paper_switch() {
+	printf(
+		'<button class="theme-switch" type="button" data-to="paper" aria-label="%1$s">%2$s<span>%3$s</span></button>',
+		esc_attr__( 'Quiet Haven — the same site, calm and clean, made for reading', 'the-alpha' ),
+		'<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1.5 4.2v1.6h7V7.2zm0 4v1.6h7v-1.6zm0 4v1.6h4.5v-1.6z"/></svg>',
+		esc_html__( 'Quiet Haven', 'the-alpha' )
+	);
 }
 
 /**

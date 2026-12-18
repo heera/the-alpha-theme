@@ -24,22 +24,26 @@ $ta_in_blog = ! is_front_page() && ( is_singular( 'post' ) || is_home() || is_pa
 			<span><?php bloginfo( 'name' ); ?> <small><?php esc_html_e( '— The Alpha', 'the-alpha' ); ?></small></span>
 		</a>
 		<nav class="paperbar__nav" aria-label="<?php esc_attr_e( 'Primary', 'the-alpha' ); ?>">
-			<a<?php echo 'about' === the_alpha_paper_page() ? ' class="is-active" aria-current="page"' : ''; ?> href="<?php echo esc_url( home_url( user_trailingslashit( '/about' ) ) ); ?>"><?php esc_html_e( 'about', 'the-alpha' ); ?></a>
-			<a<?php echo $ta_in_blog ? ' class="is-active" aria-current="true"' : ''; ?> href="<?php echo esc_url( the_alpha_page_url( 'blog' ) ); ?>"><?php esc_html_e( 'blog', 'the-alpha' ); ?></a>
-			<a<?php echo 'contact' === the_alpha_paper_page() ? ' class="is-active" aria-current="page"' : ''; ?> href="<?php echo esc_url( home_url( user_trailingslashit( '/contact' ) ) ); ?>"><?php esc_html_e( 'contact', 'the-alpha' ); ?></a>
+			<a<?php echo 'about' === the_alpha_paper_page() ? ' class="is-active" aria-current="page"' : ''; ?> href="<?php echo esc_url( home_url( user_trailingslashit( '/about' ) ) ); ?>"><?php esc_html_e( 'About', 'the-alpha' ); ?></a>
+			<a<?php echo $ta_in_blog ? ' class="is-active" aria-current="true"' : ''; ?> href="<?php echo esc_url( the_alpha_page_url( 'blog' ) ); ?>"><?php esc_html_e( 'Blog', 'the-alpha' ); ?></a>
+			<a<?php echo 'contact' === the_alpha_paper_page() ? ' class="is-active" aria-current="page"' : ''; ?> href="<?php echo esc_url( home_url( user_trailingslashit( '/contact' ) ) ); ?>"><?php esc_html_e( 'Contact', 'the-alpha' ); ?></a>
 			<button class="paperbar__search" type="button" data-paper-search aria-haspopup="dialog">
 				<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-				<span><?php esc_html_e( 'search', 'the-alpha' ); ?></span>
+				<span><?php esc_html_e( 'Search', 'the-alpha' ); ?></span>
 			</button>
 		</nav>
 		<?php
-		// One way out, not the four icons: theme.js loads Home afresh in the look the visitor
-		// had before Paper, or to the site's default (data-mode) if there was none.
+		// "Vibrant Studio", the one way back to the Classic theme: theme.js loads this same page there, in
+		// the colour the visitor had before Paper, or the site's default (data-mode).
+		// On Paper's own About and Contact, data-main is where Classic shows them.
 		$ta_main = the_alpha_sanitize_scheme( get_theme_mod( 'the_alpha_default_scheme', 'auto' ) );
+		$ta_mode = in_array( $ta_main, array( 'light', 'dark' ), true ) ? $ta_main : 'system';
+		$ta_back = the_alpha_paper_page() ? ' data-main="' . esc_url( home_url( '/#' . the_alpha_paper_page() ) ) . '"' : '';
 		?>
-		<button class="paperbar__exit" type="button" data-home="<?php echo esc_url( home_url( '/' ) ); ?>" data-mode="<?php echo esc_attr( in_array( $ta_main, array( 'light', 'dark' ), true ) ? $ta_main : 'system' ); ?>" aria-label="<?php esc_attr_e( 'Exit Paper, back to the main theme', 'the-alpha' ); ?>">
-			<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M9 12h11M16 8l4 4-4 4"/></svg>
-			<span><?php esc_html_e( 'exit', 'the-alpha' ); ?></span>
+		<button class="paperbar__classic paperbar__pill" type="button" data-mode="<?php echo esc_attr( $ta_mode ); ?>"<?php echo $ta_back; ?> aria-label="<?php esc_attr_e( 'Vibrant Studio — the full site, with every picture and motion', 'the-alpha' ); ?>">
+			<?php // A sparkle: the lively Classic theme. ?>
+			<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5c.6 4.2 2.3 5.9 6.5 6.5-4.2.6-5.9 2.3-6.5 6.5-.6-4.2-2.3-5.9-6.5-6.5 4.2-.6 5.9-2.3 6.5-6.5zM18.5 15.5c.3 1.7 1 2.4 2.5 2.7-1.5.3-2.2 1-2.5 2.8-.3-1.8-1-2.5-2.5-2.8 1.5-.3 2.2-1 2.5-2.7z"/></svg>
+			<span><?php esc_html_e( 'Vibrant Studio', 'the-alpha' ); ?></span>
 		</button>
 	</div>
 </header>

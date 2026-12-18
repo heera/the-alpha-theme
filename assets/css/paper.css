@@ -185,18 +185,33 @@
   padding-left: 16px;
   border-left: 1px solid var(--border);
 }
-/* The way back to the main theme. */
-:root[data-look="paper"] .paperbar__exit {
+/* "Vibrant Studio", the way back to the Classic theme. A small outlined pill, so
+   it reads as a switch of theme and not as a fourth menu link. */
+:root[data-look="paper"] .paperbar__pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 0;
+  gap: 7px;
+  padding: 5px 13px 5px 11px;
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.5;
   color: var(--ink-dim);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(251, 244, 230, 0.5);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color var(--t-fast), border-color var(--t-fast);
 }
-:root[data-look="paper"] .paperbar__exit:hover { color: var(--paper-hover); }
+/* Tablets in portrait (iPad 768-820): name, menu and pill share one row, so
+   the tagline steps aside. Below 741 the menu has its own row and it returns. */
+@media (min-width: 741px) and (max-width: 860px) {
+  :root[data-look="paper"] .paperbar__brand small { display: none; }
+}
+:root[data-look="paper"] .paperbar__pill:hover { color: var(--paper-hover); border-color: currentColor; }
+
+/* Icons never give way when the row is full. */
+:root[data-look="paper"] .paperbar svg { flex-shrink: 0; }
 
 /* ----- Page header -------------------------------------------------------- */
 :root[data-look="paper"] .page-head { padding: calc(var(--paper-bar) + var(--paper-top)) 0 0; }
@@ -952,6 +967,12 @@
   color: var(--ink-dim);
 }
 :root[data-look="paper"] .entry > :is(.comments, #disqus_thread) { margin-top: 56px; padding-top: 0; border-top: 0; }
+/* Disqus paints its comment box white, inside its own frame where our CSS
+   cannot reach. Multiply lays the frame over the paper: white becomes the
+   paper colour, ink and the button stay as they are. Safe here, unlike on
+   photos: Disqus loads on scroll, long after .main's 1s fade-in, so the
+   white never flashes through. */
+:root[data-look="paper"] #disqus_thread iframe { mix-blend-mode: multiply; }
 
 /* ----- Footer: one quiet line --------------------------------------------- */
 :root[data-look="paper"] body .site-footer {
@@ -1188,6 +1209,19 @@
 @media (max-width: 430px) {
   :root[data-look="paper"] .paper-foot__label { display: none; }
 }
-@media (max-width: 400px) {
+@media (max-width: 480px) {
+  /* Phones: the tagline gives its room to "Vibrant Studio". */
   :root[data-look="paper"] .paperbar__brand small { display: none; }
+}
+@media (max-width: 400px) {
+  /* Small phones (360px): keep "Vibrant Studio" on the name's row. */
+  :root[data-look="paper"] .paperbar__row { column-gap: 10px; }
+  :root[data-look="paper"] .paperbar__brand { gap: 10px; }
+  :root[data-look="paper"] .paperbar__brand img { width: 36px; height: 36px; }
+  :root[data-look="paper"] .paperbar__pill { gap: 5px; padding: 4px 9px 4px 8px; font-size: 11px; }
+}
+@media (max-width: 350px) {
+  /* The smallest phones: the sparkle alone; its label still names it. */
+  :root[data-look="paper"] .paperbar__pill > span { display: none; }
+  :root[data-look="paper"] .paperbar__pill { padding: 6px; }
 }

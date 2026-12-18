@@ -51,7 +51,7 @@
   var toggleOpts = Array.prototype.slice.call(
     document.querySelectorAll(".theme-toggle__opt")
   );
-  var MODES = ["system", "light", "dark", "paper"];
+  var MODES = ["system", "light", "dark", "paper"]; // paper: the Paper theme
   var osLightMq = window.matchMedia
     ? window.matchMedia("(prefers-color-scheme: light)")
     : null;
@@ -76,8 +76,8 @@
   }
   syncToggle();
 
-  /* The palette a mode paints with. Paper never gets here: picking it, or
-     leaving it, loads Home afresh (below). */
+  /* The palette a mode paints with. Paper never gets here: moving into or
+     out of the Paper theme loads the page again (below). */
   function paletteOf(mode) {
     return mode === "system" ? osScheme() : mode;
   }
@@ -134,28 +134,28 @@
     vt.ready.catch(function () {});
   }
 
-  /* Into Paper and out of it: a fresh load of Home, from any page (his call).
-     Save the look and let the next page's head script paint it. */
-  var paperExit = document.querySelector(".paperbar__exit");
-  function loadHomeIn(mode) {
+  /* Paper is a theme of its own, with its own pages and links, so moving
+     between it and the Classic theme loads the page again (his call), the
+     same page where both have it: a post stays the post. Home keeps its
+     #about/#contact, which Paper's head script turns into /about/ and
+     /contact/. Save the choice and let the next page's head script paint it. */
+  function loadIn(mode, url) {
     try {
       localStorage.setItem("the-alpha-theme", mode);
     } catch (e) {}
-    location.href = paperExit.getAttribute("data-home");
+    // The same address with a #part only scrolls; load it for real.
+    if (url === location.pathname + location.search + location.hash) location.reload();
+    else location.href = url;
+  }
+  function samePage() {
+    var url = location.pathname + location.search;
+    return body.classList.contains("home") ? url + location.hash : url;
   }
 
   toggleOpts.forEach(function (opt) {
     opt.addEventListener("click", function () {
       var mode = opt.getAttribute("data-mode");
-      if (MODES.indexOf(mode) === -1 || mode === currentMode()) return;
-      if (mode === "paper") {
-        // The look Paper was opened from, so its exit button can return to it.
-        try {
-          localStorage.setItem("the-alpha-main-theme", currentMode());
-        } catch (e) {}
-        loadHomeIn("paper");
-        return;
-      }
+      if (MODES.indexOf(mode) === -1 || mode === "paper" || mode === currentMode()) return;
       // Crossfade only when the palette actually changes — picking e.g.
       // System while the OS is already dark repaints nothing worth animating.
       if (repaints(mode)) {
@@ -168,21 +168,32 @@
     });
   });
 
-  if (paperExit) {
-    paperExit.addEventListener("click", function () {
+  document.querySelectorAll('.theme-switch[data-to="paper"]').forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (currentMode() === "paper") return;
+      // The colour Paper was opened from, so "Classic theme" can return to it.
+      try {
+        localStorage.setItem("the-alpha-main-theme", currentMode());
+      } catch (e) {}
+      loadIn("paper", samePage());
+    });
+  });
+
+  document.querySelectorAll(".paperbar__classic").forEach(function (classicBtn) {
+    classicBtn.addEventListener("click", function () {
       var main = null;
       try {
         main = localStorage.getItem("the-alpha-main-theme");
       } catch (e) {}
       if (main !== "system" && main !== "light" && main !== "dark") {
-        main = paperExit.getAttribute("data-mode");
+        main = classicBtn.getAttribute("data-mode");
       }
-      loadHomeIn(main);
+      loadIn(main, classicBtn.getAttribute("data-main") || samePage());
     });
-  }
+  });
 
   /* Back after switching: the browser may hand over the old page still in the
-     look just left. Load it again in the one now chosen. */
+     theme just left. Load it again in the one now chosen. */
   window.addEventListener("pageshow", function (e) {
     if (!e.persisted) return;
     try {
