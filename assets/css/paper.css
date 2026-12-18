@@ -1,10 +1,11 @@
 /* =============================================================================
    The Alpha — Paper look
 
-   The third face of the site: a quiet reading page. One 780px column shared by
-   the bar, the post and the footer; a text menu instead of the sidebar.
+   "Quiet Haven", the site's second theme: a quiet reading page. One 780px
+   column shared by the bar, the post and the footer; a text menu instead of
+   the sidebar.
 
-   Loaded only for visitors who picked Paper (see the_alpha_paper_css()). It
+   Loaded only for visitors who picked Paper (see the_alpha_paper_css() in inc/paper.php). It
    sits on top of data-theme="light", so anything not restyled here still looks
    right. Every rule hangs off :root[data-look="paper"], which also outranks the
    light rules it replaces. Design source: the approved "paper theme" mock.

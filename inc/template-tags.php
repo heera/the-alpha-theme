@@ -296,21 +296,6 @@ function the_alpha_theme_toggle() {
 }
 
 /**
- * "Quiet Haven", the way into the Paper theme, under the colour icons. Paper
- * has its own pages and links, so it is a choice of theme, not a fourth colour:
- * theme.js loads the same page in Paper. Paper's bar has the way back, "Vibrant
- * Studio".
- */
-function the_alpha_paper_switch() {
-	printf(
-		'<button class="theme-switch" type="button" data-to="paper" aria-label="%1$s">%2$s<span>%3$s</span></button>',
-		esc_attr__( 'Quiet Haven — the same site, calm and clean, made for reading', 'the-alpha' ),
-		'<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1.5 4.2v1.6h7V7.2zm0 4v1.6h7v-1.6zm0 4v1.6h4.5v-1.6z"/></svg>',
-		esc_html__( 'Quiet Haven', 'the-alpha' )
-	);
-}
-
-/**
  * The office's live "Available now / Away" line. Printed once per page:
  * theme.js keeps the first one it finds up to date.
  */
@@ -389,126 +374,6 @@ function the_alpha_office_status( $open_label = '', $away_label = '' ) {
 	</span>
 	<?php
 }
-
-/**
- * Whether this year differs from the one asked about last, i.e. whether a post
- * list has reached its first post of a year.
- *
- * @param string $year Four-digit year.
- * @return bool
- */
-function the_alpha_is_new_year( $year ) {
-	static $last = '';
-	$new  = $year !== $last;
-	$last = $year;
-	return $new;
-}
-
-/**
- * Paper look: All · Technology · Perfumery · more above the post lists,
- * standing in for the blog sidebar that Paper leaves out. "more" opens the
- * categories in the search panel; on a category, tag or author page it carries
- * that page's name instead. Hidden in the other looks.
- */
-function the_alpha_paper_filters() {
-	$topic = the_alpha_blog_topic();
-	$other = is_archive() ? wp_strip_all_tags( is_author() ? get_the_author_meta( 'display_name', get_queried_object_id() ) : the_alpha_archive_crumb_label() ) : '';
-	$items = array(
-		array( __( 'All', 'the-alpha' ), the_alpha_page_url( 'blog' ), ! $topic && ! $other ),
-		array( __( 'Technology', 'the-alpha' ), the_alpha_tech_url(), 'technology' === $topic ),
-		array( __( 'Perfumery', 'the-alpha' ), the_alpha_topic_url( 'perfumery' ), 'perfumery' === $topic ),
-	);
-	echo '<nav class="paper-filters" aria-label="' . esc_attr__( 'Posts by topic', 'the-alpha' ) . '">';
-	foreach ( $items as $i ) {
-		printf(
-			'<a href="%s"%s>%s</a>',
-			esc_url( $i[1] ),
-			$i[2] ? ' aria-current="page"' : '',
-			esc_html( $i[0] )
-		);
-	}
-	printf(
-		'<button type="button" data-paper-search="%s" aria-haspopup="dialog"%s>%s</button></nav>',
-		is_tag() ? 'tags' : 'categories',
-		$other ? ' class="is-on"' : '',
-		$other ? esc_html( $other ) : esc_html__( 'more', 'the-alpha' ) . ' <svg width="16" height="4" viewBox="0 0 16 4" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.8"/><circle cx="8" cy="2" r="1.8"/><circle cx="14" cy="2" r="1.8"/></svg>'
-	);
-}
-
-/**
- * Paper's own pages. In Light and Dark, Home is one long page with About and
- * Contact as sections; in Paper they are pages of their own, /about/ and
- * /contact/. The server sends everyone the same cached HTML, so the switch is
- * made in the browser: the_alpha_paper_route() sends Light and Dark visitors
- * to the Home section, and Paper visitors of /#about to /about/.
- *
- * Each address is the front page underneath, so its canonical stays Home.
- */
-add_action( 'init', function () {
-	add_rewrite_tag( '%ta_page%', '(about|contact)' );
-	add_rewrite_rule( '^(about|contact)/?$', 'index.php?ta_page=$matches[1]', 'top' );
-} );
-
-add_filter( 'request', function ( $vars ) {
-	if ( isset( $vars['ta_page'] ) ) {
-		// Only our two addresses; ?ta_page=anything is just Home.
-		if ( ! in_array( $vars['ta_page'], array( 'about', 'contact' ), true ) ) {
-			unset( $vars['ta_page'] );
-			return $vars;
-		}
-		$vars['page_id'] = (int) get_option( 'page_on_front' );
-	}
-	return $vars;
-} );
-
-/** @return string 'about' or 'contact' on Paper's own pages, else ''. */
-function the_alpha_paper_page() {
-	return (string) get_query_var( 'ta_page' );
-}
-
-add_filter( 'redirect_canonical', function ( $url ) {
-	return the_alpha_paper_page() ? false : $url;
-} );
-
-add_filter( 'template_include', function ( $template ) {
-	return the_alpha_paper_page() ? THE_ALPHA_DIR . '/paper-page.php' : $template;
-} );
-
-add_filter( 'body_class', function ( $classes ) {
-	if ( the_alpha_paper_page() ) {
-		$classes   = array_diff( $classes, array( 'home' ) );
-		$classes[] = 'is-paper-page';
-	}
-	return $classes;
-} );
-
-add_filter( 'document_title_parts', function ( $parts ) {
-	$page = the_alpha_paper_page();
-	if ( $page ) {
-		$parts = array(
-			'title' => 'about' === $page ? __( 'About', 'the-alpha' ) : __( 'Contact', 'the-alpha' ),
-			'site'  => get_bloginfo( 'name' ),
-		);
-	}
-	return $parts;
-} );
-
-/** Runs right after the look is known (wp_head 1), before anything paints. */
-function the_alpha_paper_route() {
-	$page = the_alpha_paper_page();
-	if ( $page ) {
-		$to = wp_json_encode( home_url( '/#' . $page ) );
-		echo "<script>if(document.documentElement.getAttribute('data-look')!=='paper'){location.replace({$to});}</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON.
-	} elseif ( is_front_page() ) {
-		$map = wp_json_encode( array(
-			'#about'   => home_url( user_trailingslashit( '/about' ) ),
-			'#contact' => home_url( user_trailingslashit( '/contact' ) ),
-			'#blog'    => the_alpha_page_url( 'blog' ),
-		) );
-		echo "<script>(function(){var to={$map}[location.hash];if(to&&document.documentElement.getAttribute('data-look')==='paper'){location.replace(to);}})();</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON.
-	}
-}
-add_action( 'wp_head', 'the_alpha_paper_route', 1 );
 
 /**
  * Estimated reading time for the current post.
@@ -599,9 +464,10 @@ function the_alpha_post_meta_single() {
 	);
 
 	printf(
-		'<span class="post-meta-single__item post-meta-single__date">%s<time datetime="%s">%s</time></span>',
+		'<span class="post-meta-single__item post-meta-single__date">%s<time datetime="%s" data-short="%s">%s</time></span>',
 		$date_icon,
-		esc_attr( get_the_date( DATE_W3C ) ) . '" data-short="' . esc_attr( get_the_date( 'd F Y' ) ),
+		esc_attr( get_the_date( DATE_W3C ) ),
+		esc_attr( get_the_date( 'd F Y' ) ), // Paper's shorter date.
 		esc_html( get_the_date() )
 	);
 
@@ -675,24 +541,6 @@ function the_alpha_post_meta() {
 }
 
 /**
- * Paper's social links, shown with names in Home's card and as bare icons in
- * the footer. Small line icons: 24px box, thin round strokes, no fills.
- *
- * @return array<int,array{0:string,1:string,2:string}> Name, URL, SVG shapes.
- */
-function the_alpha_paper_links() {
-	return array(
-		array( 'GitHub', 'https://github.com/heera', '<path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>' ),
-		array( 'Stack Overflow', 'https://stackoverflow.com/users/741747/the-alpha', '<path d="M4 15v5h16v-5"/><path d="M8 16.5h8"/><path d="m8.4 12.8 7.8 1.6"/><path d="m9.7 8.9 7.1 3.6"/><path d="m12.3 5.3 5.8 5.3"/>' ),
-		array( 'LinkedIn', 'https://www.linkedin.com/in/sheikh-heera', '<rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M8 10.5V17"/><path d="M8 7.2v.1"/><path d="M12 17v-3.6a2.4 2.4 0 0 1 4.8 0V17"/><path d="M12 10.5V17"/>' ),
-		array( 'Twitter', 'https://x.com/heerasheikh', '<path d="M4 4l16 16"/><path d="M20 4l-6.6 6.6"/><path d="M10.6 13.4 4 20"/>' ),
-		array( 'Facebook', 'https://www.facebook.com/sheikh.heera', '<path d="M15 3h-2.2A3.8 3.8 0 0 0 9 6.8V10H6.5v3.5H9V21h3.5v-7.5h2.7l.6-3.5h-3.3V7.4c0-.6.4-1 1-1H15z"/>' ),
-		array( 'Pinterest', 'https://www.pinterest.com/sheikhheera', '<circle cx="12" cy="12" r="9"/><path d="m10.3 20.5 1.9-8"/><path d="M10.8 14.4c.6.6 1.5.9 2.4.7 2-.4 3.1-2.4 2.7-4.3-.4-1.9-2.3-3-4.3-2.7-2.3.4-3.7 2.5-3 4.6"/>' ),
-		array( 'Fragrantica', 'https://www.fragrantica.com/member/1374163', '<rect x="7.5" y="10" width="9" height="11" rx="2.4"/><path d="M10.5 10V7.5h3V10"/><rect x="10" y="4" width="4" height="3.5" rx=".8"/>' ),
-	);
-}
-
-/**
  * The site's machine-readable files, as label => URL, for the footer row.
  *
  * Read from Agentimus rather than hard-coded: the plugin serves all of these,
@@ -757,10 +605,11 @@ function the_alpha_card_meta() {
 	$format = apply_filters( 'the_alpha_card_date_format', 'M j, Y' );
 
 	printf(
-		'<div class="card__meta">%s<span>%s</span><span class="dot" aria-hidden="true">&middot;</span><time datetime="%s">%s</time></div>',
+		'<div class="card__meta">%s<span>%s</span><span class="dot" aria-hidden="true">&middot;</span><time datetime="%s" data-short="%s">%s</time></div>',
 		$clock_icon, // safe: hand-authored inline SVG above.
 		esc_html( the_alpha_reading_time() ),
-		esc_attr( get_the_date( DATE_W3C ) ) . '" data-short="' . esc_attr( get_the_date( 'M d' ) ),
+		esc_attr( get_the_date( DATE_W3C ) ),
+		esc_attr( get_the_date( 'M d' ) ), // Paper's shorter date.
 		esc_html( get_the_date( $format ) )
 	);
 }

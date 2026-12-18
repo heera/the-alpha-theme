@@ -44,13 +44,13 @@ $ta_topics = array(
 				<p class="paper-name__intro">
 					<?php echo wp_kses_post( __( 'I lead the tech side of <a href="https://authlab.io/" target="_blank" rel="noopener">authLab</a> as CTO. Here I write about code, AI and the perfumes I love.', 'the-alpha' ) ); ?>
 				</p>
-				<p class="paper-name__more"><a href="<?php echo esc_url( home_url( user_trailingslashit( '/about' ) ) ); ?>"><?php esc_html_e( 'More about me →', 'the-alpha' ); ?></a></p>
+				<p class="paper-name__more"><a href="<?php echo esc_url( the_alpha_page_url( 'about' ) ); ?>"><?php esc_html_e( 'More about me →', 'the-alpha' ); ?></a></p>
 			</div>
 		</div>
 
 		<nav class="paper-elsewhere" aria-label="<?php esc_attr_e( 'Find me on the web', 'the-alpha' ); ?>">
-			<?php foreach ( the_alpha_paper_links() as $l ) : ?>
-				<a href="<?php echo esc_url( $l[1] ); ?>" target="_blank" rel="me noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?php echo $l[2]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- hand-written SVG in the_alpha_paper_links(). ?></svg><?php echo esc_html( $l[0] ); ?></a>
+			<?php foreach ( the_alpha_paper_links() as $ta_l ) : ?>
+				<a href="<?php echo esc_url( $ta_l[1] ); ?>" target="_blank" rel="me noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?php echo $ta_l[2]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- hand-written SVG in the_alpha_paper_links(). ?></svg><?php echo esc_html( $ta_l[0] ); ?></a>
 			<?php endforeach; ?>
 		</nav>
 	</section>

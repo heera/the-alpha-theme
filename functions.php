@@ -508,27 +508,6 @@ function the_alpha_no_fouc() {
 add_action( 'wp_head', 'the_alpha_no_fouc', 1 );
 
 /**
- * Paper's stylesheet, fetched only by visitors who picked Paper.
- *
- * The page HTML is cached and the same for everyone, so the server cannot know
- * the look; this inline script does. document.write is deliberate: a <link> it
- * writes while <head> is parsing blocks the first paint like a normal
- * stylesheet, so Paper never flashes Light first. A script-created <link> would
- * not. Priority 9 puts it right after main.css (wp_print_styles, 8). Switching
- * looks is a page load (theme.js), so this is the only place that loads it.
- */
-function the_alpha_paper_css() {
-	$css = the_alpha_asset( 'assets/css/paper.css' );
-	$url = add_query_arg( 'ver', the_alpha_asset_ver( $css ), THE_ALPHA_URI . '/' . $css );
-	?>
-<script>
-(function(){var u=<?php echo wp_json_encode( esc_url_raw( $url ) ); ?>;if(document.documentElement.getAttribute('data-look')==='paper'){document.write('<link rel="preload" as="font" type="font/woff2" crossorigin href="<?php echo esc_url( THE_ALPHA_URI . '/assets/fonts/literata-n-400-700-latin.woff2' ); ?>"><link rel="stylesheet" id="the-alpha-paper-css" href="'+u+'">');}})();
-</script>
-	<?php
-}
-add_action( 'wp_head', 'the_alpha_paper_css', 9 );
-
-/**
  * Preload the 404 backdrop photo.
  *
  * `.lost__bg` paints its photo from CSS, so the browser cannot discover the URL
@@ -1536,6 +1515,7 @@ function the_alpha_external_links_new_tab( $content ) {
 add_filter( 'the_content', 'the_alpha_external_links_new_tab', 20 );
 
 require THE_ALPHA_DIR . '/inc/template-tags.php';
+require THE_ALPHA_DIR . '/inc/paper.php';
 require THE_ALPHA_DIR . '/inc/banner-image.php';
 require THE_ALPHA_DIR . '/inc/agent-readiness.php';
 require THE_ALPHA_DIR . '/inc/missed-schedule-healer.php';
