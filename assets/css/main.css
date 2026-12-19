@@ -4414,6 +4414,11 @@ body.single .prose { max-width: none; margin-inline: 0; }
   text-decoration-skip-ink: none;
   text-underline-offset: 0.28em;
 }
+/* Black picked in the editor is saved on the <mark> itself and core paints it
+   with !important, so it vanishes on the dark page. Follow the text instead. */
+.prose mark.has-black-color {
+  color: inherit !important;
+}
 [data-theme="dark"] .prose mark {
   text-decoration-color: color-mix(in srgb, var(--accent) 60%, transparent);
 }
