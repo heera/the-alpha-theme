@@ -5339,6 +5339,25 @@ body.single .prose { max-width: none; margin-inline: 0; }
   cursor: pointer;
 }
 
+/* FluentComments. The plugin takes its colours from the text around it,
+   so light, dark and paper need nothing of their own here: these only point
+   its shades, accent and type at the theme's tokens, which every mode sets. */
+.fluent-comments-block {
+  margin-top: 3rem;
+  --fcom-primary-text: var(--ink);
+  --fcom-secondary-text: var(--ink-soft);
+  --fcom-text-off: var(--ink-dim);
+  --fcom-text-link: var(--accent);
+  --fcom-primary-border: var(--border);
+  --fcom-font-mono: var(--font-mono);
+  --fcom-primary-button: var(--accent);
+  --fcom-primary-button-text: var(--bg);
+}
+.fluent-comments-block .flc_comments-title {
+  font-family: var(--font-display);
+  color: var(--ink-head);
+}
+
 /* 404 / no results */
 .notice {
   text-align: center;
