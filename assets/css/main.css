@@ -4482,6 +4482,11 @@ body.single .prose { max-width: none; margin-inline: 0; }
 
 .prose pre code { background: none; border: 0; padding: 0; font-size: inherit; }
 
+/* Code shows the characters you type. JetBrains Mono joins some of them into one
+   symbol (|> became a triangle, => and -> arrows), so a reader could not see
+   what to write. */
+.prose :is(pre, code) { font-variant-ligatures: none; }
+
 /* Copy button — injected by theme.js as a sibling of each <pre> inside
    .prose, held by a .code-wrap positioning context. It must NOT live inside
    the <pre>: plugins that re-render code blocks re-serialise the pre's

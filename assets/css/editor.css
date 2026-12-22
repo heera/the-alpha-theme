@@ -109,6 +109,8 @@
   color: var(--ink);
 }
 .editor-styles-wrapper pre code { background: none; border: 0; padding: 0; }
+/* Same as main.css: |>, => and -> show as typed, not as joined symbols. */
+.editor-styles-wrapper :is(pre, code) { font-variant-ligatures: none; }
 
 .editor-styles-wrapper img,
 .editor-styles-wrapper .wp-block-image img {
