@@ -1523,6 +1523,8 @@ add_filter( 'the_content', 'the_alpha_external_links_new_tab', 20 );
  * `</pre>` the rest of the post renders inside the code box. Written as `&lt;`
  * they are text. Only inside <pre> and <code>, and never the tags that dress
  * code up (highlight colours, links, bold); nothing else in the post is touched.
+ * Cloudflare's `<!--email_off-->` markers stay too: they are for Cloudflare, which
+ * would otherwise swap the email in the code for "[email protected]".
  *
  * @param string $content Post content.
  * @return string
@@ -1536,7 +1538,7 @@ function the_alpha_show_tags_in_code( $content ) {
 		'#(<(pre|code)\b[^>]*>)(.*?)(</\2>)#is',
 		static function ( $m ) {
 			$keep = 'code|span|br|a|mark|strong|em|b|i|u|s|del|ins|sub|sup|kbd|small';
-			return $m[1] . preg_replace( '#<(?=[a-z/!?])(?!/?(?:' . $keep . ')(?:\s[^<>]*)?/?>)#i', '&lt;', $m[3] ) . $m[4];
+			return $m[1] . preg_replace( '#<(?=[a-z/!?])(?!!--/?email_off-->)(?!/?(?:' . $keep . ')(?:\s[^<>]*)?/?>)#i', '&lt;', $m[3] ) . $m[4];
 		},
 		$content
 	);
