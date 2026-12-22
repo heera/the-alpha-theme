@@ -1515,32 +1515,36 @@ function the_alpha_external_links_new_tab( $content ) {
 add_filter( 'the_content', 'the_alpha_external_links_new_tab', 20 );
 
 /**
- * Show `<?php` in code as typed.
+ * Show code in a post as typed.
  *
- * Code pasted into a post keeps its `<?php`, and the browser reads `<?` as the
- * start of a hidden instruction that runs to the next `>`. That hides the
- * opening line of the code, and when no `>` comes before the block's own
- * `</pre>` it hides the `</pre>` too: the rest of the post then renders inside
- * the code box, as code. Written as `&lt;?` it is text, shown as typed. Only
- * inside <pre> and <code>; nothing else in the post is touched.
+ * Code pasted into a post can keep its raw `<?php`, `<html>` or `<!-- -->`,
+ * and the browser obeys those instead of showing them. `<?` is the worst: it
+ * hides everything up to the next `>`, and when that is the block's own
+ * `</pre>` the rest of the post renders inside the code box. Written as `&lt;`
+ * they are text. Only inside <pre> and <code>, and never the tags that dress
+ * code up (highlight colours, links, bold); nothing else in the post is touched.
  *
  * @param string $content Post content.
  * @return string
  */
-function the_alpha_show_php_tags_in_code( $content ) {
-	if ( false === strpos( $content, '<?' ) ) {
+function the_alpha_show_tags_in_code( $content ) {
+	if ( false === stripos( $content, '<pre' ) && false === stripos( $content, '<code' ) ) {
 		return $content;
 	}
 
-	return (string) preg_replace_callback(
+	$shown = preg_replace_callback(
 		'#(<(pre|code)\b[^>]*>)(.*?)(</\2>)#is',
 		static function ( $m ) {
-			return $m[1] . str_replace( '<?', '&lt;?', $m[3] ) . $m[4];
+			$keep = 'code|span|br|a|mark|strong|em|b|i|u|s|del|ins|sub|sup|kbd|small';
+			return $m[1] . preg_replace( '#<(?=[a-z/!?])(?!/?(?:' . $keep . ')(?:\s[^<>]*)?/?>)#i', '&lt;', $m[3] ) . $m[4];
 		},
 		$content
 	);
+
+	// Null when a post is too large for the pattern: show it untouched, not blank.
+	return null === $shown ? $content : $shown;
 }
-add_filter( 'the_content', 'the_alpha_show_php_tags_in_code', 9 );
+add_filter( 'the_content', 'the_alpha_show_tags_in_code', 9 );
 
 require THE_ALPHA_DIR . '/inc/template-tags.php';
 require THE_ALPHA_DIR . '/inc/paper.php';
