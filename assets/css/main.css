@@ -4355,6 +4355,13 @@ body.single .prose { max-width: none; margin-inline: 0; }
 .prose h4 { font-size: 1.1rem; }
 .prose a { color: var(--accent); border-bottom: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
 .prose a:hover { color: var(--ink); }
+/* A button in a post (Download, View on GitHub) is a link too, so it took the
+   link's underline as a half-drawn outline and sat against its neighbour. Full
+   outline, and space on the right and between rows. Paper keeps it a plain link. */
+.prose a.btn {
+  margin: 0.4rem 0.75rem 0.4rem 0;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
 .prose strong { color: var(--ink); }
 .prose ul, .prose ol { padding-left: 1.3rem; }
 .prose li + li { margin-top: 0.5rem; }
