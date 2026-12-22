@@ -4332,6 +4332,17 @@ body.single .prose { max-width: none; margin-inline: 0; }
   hyphens: manual;
   -webkit-hyphens: manual;
 }
+/* Nothing in a post may push the page wider than a phone. A link, file
+   name or inline code with no space in it (remove_node(), a long URL) breaks
+   at the column's edge, and only when it would not fit: a word that fits is
+   never split. Code blocks keep their lines and scroll inside their box. An
+   embed written with a fixed width (a 640px video, a map) shrinks to the
+   column. */
+.prose { overflow-wrap: break-word; }
+.prose iframe,
+.prose video,
+.prose embed,
+.prose object { max-width: 100%; }
 .prose h2, .prose h3, .prose h4 { color: var(--ink-head); margin-top: 2.4rem; }
 .prose h2 { font-size: 1.5rem; }
 .prose h3 { font-size: 1.25rem; }
