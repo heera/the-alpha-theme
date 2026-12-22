@@ -3220,7 +3220,8 @@ h1, h2, h3, h4 {
 }
 .contact__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  /* min(): a 320px phone has less than 300px to give. */
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   /* Wider COLUMN gap so the two edgeless cards read as distinct columns;
      row gap stays modest for when they stack into one column on mobile. */
   gap: 1.5rem clamp(2.5rem, 5vw, 4.5rem);
@@ -3281,6 +3282,11 @@ h1, h2, h3, h4 {
   transition: color var(--t-fast);
 }
 .contact__list li a:hover { color: var(--accent); }
+/* Smallest phones: a narrower label, so the longest email stays on one line. */
+@media (max-width: 359px) {
+  .contact__list li { gap: 0.6rem; }
+  .contact__list li > span:first-child { min-width: 64px; }
+}
 /* Two-column contact: align the rows ACROSS the columns (Heera, 2026-08-26).
    The two cards are independent flows, so nothing lined up. The left kicker
    ("I'm kind of an introvert — but not always, though!") wraps to two lines at
