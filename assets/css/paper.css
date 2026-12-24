@@ -1194,14 +1194,24 @@
   :root[data-look="paper"] body.single .entry .prose { font-size: 17px; }
   :root[data-look="paper"] .paper-search input { font-size: 19px; }
   :root[data-look="paper"] .card--related .card__body {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 2px 14px;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2px 0;
   }
+  :root[data-look="paper"] .card--related .card__cat { justify-self: start; }
+  :root[data-look="paper"] .card--related .card__cat::before { content: "\00a0·\00a0"; }
   :root[data-look="paper"] .card--related .card__title { order: 2; grid-column: 1 / -1; }
-  /* Lists: date and category share a line, the title takes its own. */
+  /* Lists: date and category sit together on one line ("Dec 24 · php"), the
+     title takes its own. */
   :root[data-look="paper"] .post-list > .post-row.post-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 2px 14px;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2px 0;
+  }
+  :root[data-look="paper"] .post-row__cats::before,
+  :root[data-look="paper"] .paper-list time + span + small:not(:empty)::before {
+    content: "\00a0·\00a0";
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--ink-dim);
   }
   :root[data-look="paper"] .post-row .post-row__title { order: 3; grid-column: 1 / -1; }
   :root[data-look="paper"] .paper-landing > * { grid-column: 1 / -1 !important; }
@@ -1215,7 +1225,7 @@
   :root[data-look="paper"] .paper-screen2 { gap: 60px; padding-top: 60px; }
   :root[data-look="paper"] .paper-topics { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   :root[data-look="paper"] .paper-topics a { padding: 20px; }
-  :root[data-look="paper"] .paper-list a { grid-template-columns: minmax(0, 1fr) auto; }
+  :root[data-look="paper"] .paper-list a { grid-template-columns: auto minmax(0, 1fr); column-gap: 0; }
   :root[data-look="paper"] .paper-list span { order: 3; grid-column: 1 / -1; }
   :root[data-look="paper"] .lost .lost__foot { margin-top: 48px; }
   :root[data-look="paper"] .lost .lost__eyebrow { font-size: 13px; }
