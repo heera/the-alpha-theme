@@ -3459,6 +3459,23 @@ h1, h2, h3, h4 {
     }
   }
 }
+/* ⭐ HIS CALL, 2026-12-27: Contact and the whole footer on one screen on 13 and
+   14-inch laptops. theme.js adds .contact-fit only when they don't fit, and
+   sets --contact-fit between 0 (the normal spacing) and 1 (tightest). Each
+   start value below is the normal one; change it there, change it here.
+   !important: the heading block's gap is an inline style. */
+.contact-fit #contact {
+  padding-top: calc(64px - 30px * var(--contact-fit));
+  padding-bottom: calc(64px - 40px * var(--contact-fit));
+}
+.contact-fit #contact .wrap > .reveal:first-child { margin-bottom: calc(1rem - 8px * var(--contact-fit)) !important; }
+.contact-fit .contact__card p:not(.kicker) { margin-block: calc(0.9rem - 5px * var(--contact-fit)); }
+.contact-fit .contact__list { margin-top: calc(1.2rem - 9px * var(--contact-fit)); }
+.contact-fit .contact__list li { padding-block: calc(0.7rem - 5px * var(--contact-fit)); }
+.contact-fit .site-footer {
+  padding-top: calc(3.75rem - 36px * var(--contact-fit));
+  padding-bottom: calc(3rem - 26px * var(--contact-fit));
+}
 /* Office "Hours" row carries a live availability badge above the schedule —
    computed server-side from Asia/Dhaka time, kept honest by a JS tick. The
    node mirrors the About manifest's ○ / ● language: filled + softly lit when
@@ -6726,6 +6743,29 @@ body.error404 .layout { min-height: 0; }
   .sidebar .colophon-mini {
     margin-top: clamp(11px, calc(-9.18px + 3.154vh), 19.2px);
   }
+}
+/* ⭐ HIS CALL, 2026-12-27: at the end of the page the social icons' bottom
+   edge always lies on the footer's hairline, and the colophon's last line level with
+   the footer's. The block is hung off the footer's
+   real height (--footer-h, theme.js) instead of the window's:
+     --foot-lift  screen bottom to the last text line; follows the footer's own
+                  bottom padding, which .contact-fit tightens
+     --foot-air   what is left for the three gaps: footer + 34px icons
+                  - the 1px line they share, less the lift and the 140.8px of controls
+   shared out 26.72 : 12.8 : 19.2, the proportions a tall screen has always had.
+   Under 710px tall there is no room for it and the clamps above stand. */
+@media (min-width: 1025px) and (min-height: 710px) {
+  .sidebar { padding-bottom: 0; }
+  .sidebar .nav { margin-bottom: 8px; }
+  .sidebar__foot {
+    --foot-lift: calc(73.4px - 26px * var(--contact-fit, 0));
+    --foot-air: max(16px, min(var(--footer-h, 14.5rem), 17rem) + 33px - var(--foot-lift) - 140.8px);
+    padding-top: 0;
+    margin-bottom: var(--foot-lift);
+  }
+  .sidebar .theme-toggle { margin-top: calc(var(--foot-air) * 0.455); }
+  .sidebar .theme-switch { margin-top: calc(var(--foot-air) * 0.218); }
+  .sidebar .colophon-mini { margin-top: calc(var(--foot-air) * 0.327); }
 }
 /* Shortest laptop windows: the medallion shrinks a little too. zoom scales its
    reticle and orbit ring with it, which width/height would not. */

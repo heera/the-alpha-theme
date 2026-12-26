@@ -564,6 +564,65 @@
     }
   }
 
+  /* ---- Contact + footer on one screen, 13 and 14-inch laptops -----------
+     ⭐ HIS CALL, 2026-12-27: landing on Contact shows the whole footer, as it
+     always has on a 16-inch screen. Where the two run past the bottom, the
+     spacing in both closes up by just what is missing: --contact-fit goes from
+     0 (as designed) to 1 (tightest), see .contact-fit in main.css. Text sizes,
+     the seal and the landing position never change. Very short windows still
+     scroll a little. Only while the two cards sit side by side. */
+  var contactBand = document.getElementById("contact");
+  var contactGrid = contactBand && contactBand.querySelector(".contact__grid");
+  if (contactGrid && siteFooter) {
+    var fitContact = function () {
+      root.classList.remove("contact-fit");
+      root.style.removeProperty("--contact-fit");
+      syncFooterHeight();
+      var over = function () {
+        return contactBand.offsetHeight + siteFooter.offsetHeight - window.innerHeight;
+      };
+      if (
+        window.innerWidth <= 1024 ||
+        !contactGrid.offsetWidth ||
+        getComputedStyle(contactGrid).gridTemplateColumns.split(" ").length < 2 ||
+        over() <= 0
+      ) return;
+      var set = function (t) {
+        root.style.setProperty("--contact-fit", t);
+        syncFooterHeight();
+      };
+      root.classList.add("contact-fit");
+      var lo = 0;
+      var hi = 1;
+      set(1);
+      if (over() > 0) return;
+      // Loosest spacing that still fits.
+      for (var i = 0; i < 6; i++) {
+        var mid = (lo + hi) / 2;
+        set(mid);
+        if (over() > 0) lo = mid;
+        else hi = mid;
+      }
+      set(hi);
+    };
+    var contactTimer = null;
+    var contactWidth = -1;
+    window.addEventListener("resize", function () {
+      clearTimeout(contactTimer);
+      contactTimer = setTimeout(fitContact, 120);
+    });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitContact);
+    // Width only: also catches the band appearing when the reader leaves Paper.
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(function () {
+        if (contactGrid.offsetWidth === contactWidth) return;
+        contactWidth = contactGrid.offsetWidth;
+        fitContact();
+      }).observe(contactGrid);
+    }
+    fitContact();
+  }
+
   /* ---- Scroll-spy + close menu on section link click --------------------- */
   var links = Array.prototype.slice.call(
     document.querySelectorAll(".nav__link[data-section]")
