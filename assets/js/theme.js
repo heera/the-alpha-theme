@@ -837,15 +837,34 @@
   var blogCards = blogBand && blogBand.querySelector(".cards");
   var blogBtn = blogBand && blogBand.querySelector(".section__cta");
   if (blogCards && blogBtn) {
+    /* Cards loaded into the sliding row must not make it taller than the
+       cards the page opened with, or the button would move while reading.
+       One with a longer title drops excerpt lines until it fits. */
+    var clampRail = function () {
+      if (!blogBand.classList.contains("is-rail")) return;
+      var cards = Array.prototype.slice.call(blogCards.querySelectorAll(".card:not(.card--end)"));
+      var first = parseInt(getComputedStyle(blogCards).getPropertyValue("--rail-n"), 10) || 3;
+      cards.forEach(function (c) {
+        c.querySelector(".card__excerpt").style.removeProperty("--lines");
+      });
+      blogCards.classList.add("is-measuring");
+      var row = Math.max.apply(null, cards.slice(0, first).map(function (c) { return c.offsetHeight; }));
+      cards.slice(first).forEach(function (c) {
+        var text = c.querySelector(".card__excerpt");
+        for (var n = 4; n > 0 && c.offsetHeight > row; n--) text.style.setProperty("--lines", n);
+      });
+      blogCards.classList.remove("is-measuring");
+    };
     var fitBlog = function () {
       blogBand.classList.remove("is-fitted");
+      clampRail();
       var media = blogCards.querySelector(".card__media");
       if (!media) return;
       var cols = getComputedStyle(blogCards).gridTemplateColumns.split(" ").length;
       var shown = Array.prototype.filter.call(blogCards.children, function (c) {
         return c.offsetParent !== null;
       }).length;
-      var rows = Math.max(1, Math.ceil(shown / cols));
+      var rows = blogBand.classList.contains("is-rail") ? 1 : Math.max(1, Math.ceil(shown / cols));
       var floor = rows > 1 ? 180 : 110;
       var bar = document.querySelector(".topbar");
       var barH = bar && getComputedStyle(bar).display !== "none" ? bar.offsetHeight : 0;
@@ -873,6 +892,155 @@
     });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBlog);
     fitBlog();
+
+    /* ---- The sliding row (wherever cards sit side by side) --------------
+       Arrows, trackpad swipe, or the arrow keys on a focused card. Cards come
+       three at a time from inc/blog-rail.php, always one screenful ahead. It
+       never moves by itself. */
+    var railTotal = parseInt(blogCards.getAttribute("data-total"), 10) || 0;
+    var railPrev = blogBand.querySelector("[data-rail='prev']");
+    var railNext = blogBand.querySelector("[data-rail='next']");
+    var printed = blogCards.children.length;
+    if (railTotal > printed && railPrev && railNext && window.fetch && window.ResizeObserver && window.IntersectionObserver) {
+      var railPage = 1;
+      var railSeen = false;    // the band has been near the screen
+      var railDone = false;    // every post is in, end card added
+      var railLoading = null;
+      var railRaf = 0;
+      var railGoal = 0;
+
+      var isRail = function () { return blogBand.classList.contains("is-rail"); };
+      var railCols = function () {
+        return parseInt(getComputedStyle(blogCards).getPropertyValue("--rail-n"), 10) || 3;
+      };
+      var railStep = function () {
+        return blogCards.children[1].offsetLeft - blogCards.children[0].offsetLeft;
+      };
+      var railMax = function () { return blogCards.scrollWidth - blogCards.clientWidth; };
+
+      var addCards = function (nodes) {
+        nodes.forEach(function (n) {
+          n.setAttribute("data-rail-added", "");
+          blogCards.appendChild(n);
+        });
+      };
+      var railEnd = function () {
+        railDone = true;
+        addCards([document.getElementById("blog-rail-end").content.firstElementChild.cloneNode(true)]);
+      };
+      var railLoad = function () {
+        if (railDone) return Promise.resolve();
+        if (railLoading) return railLoading;
+        var url = new URL(blogCards.getAttribute("data-src"), location.href);
+        url.searchParams.set("page", railPage + 1);
+        railLoading = fetch(url)
+          .then(function (r) {
+            if (!r.ok) throw new Error(r.status);
+            return r.json();
+          })
+          .then(function (data) {
+            var box = document.createElement("template");
+            box.innerHTML = data.html;
+            railPage++;
+            // A post published since this page was cached shifts the batches
+            // by one; skip any card that is already here.
+            addCards(Array.prototype.filter.call(box.content.children, function (n) {
+              var id = /\bpost-\d+\b/.exec(n.className);
+              return !id || !blogCards.querySelector("." + id[0]);
+            }));
+            if (railPage * printed >= railTotal) railEnd();
+          })
+          // Failed: end the row here; the end card leads to the Blog page.
+          .catch(railEnd)
+          .then(function () {
+            railLoading = null;
+            fitBlog();
+            railSync();
+          });
+        return railLoading;
+      };
+
+      var railSync = function () {
+        if (!isRail()) return;
+        var left = blogCards.scrollLeft;
+        railPrev.setAttribute("aria-disabled", String(left < 2));
+        railNext.setAttribute("aria-disabled", String(railDone && left > railMax() - 2));
+        // Keep one screenful ready beyond what is showing.
+        if (railSeen && !railDone && railMax() - left < railCols() * railStep() - 2) railLoad();
+      };
+
+      var railStop = function () {
+        if (!railRaf) return;
+        cancelAnimationFrame(railRaf);
+        railRaf = 0;
+        blogCards.classList.remove("is-gliding");
+      };
+      var railGlide = function (to) {
+        var from = blogCards.scrollLeft;
+        railStop();
+        railGoal = to = Math.max(0, Math.min(railMax(), to));
+        if (reduceMotion || Math.abs(to - from) < 2) {
+          blogCards.scrollLeft = to;
+          return;
+        }
+        // Same soft curve as the section glide above; snapping waits.
+        var start = null;
+        blogCards.classList.add("is-gliding");
+        var tick = function (now) {
+          if (start === null) start = now;
+          var t = Math.min(1, (now - start) / 700);
+          blogCards.scrollLeft = from + (to - from) * (1 - Math.cos(Math.PI * t)) / 2;
+          if (t < 1) railRaf = requestAnimationFrame(tick);
+          else railStop();
+        };
+        railRaf = requestAnimationFrame(tick);
+      };
+      var railGo = function (dir) {
+        var step = railStep();
+        var base = railRaf ? railGoal : blogCards.scrollLeft;
+        var to = (Math.round(base / step) + dir * railCols()) * step;
+        if (dir > 0 && !railDone && to > railMax() + 2) {
+          railLoad().then(function () { if (isRail()) railGlide(to); });
+        } else {
+          railGlide(to);
+        }
+      };
+
+      railPrev.addEventListener("click", function () { railGo(-1); });
+      railNext.addEventListener("click", function () { railGo(1); });
+      blogCards.addEventListener("keydown", function (e) {
+        if (!isRail() || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        e.preventDefault();
+        railGo(e.key === "ArrowRight" ? 1 : -1);
+      });
+      ["wheel", "touchstart"].forEach(function (t) {
+        blogCards.addEventListener(t, railStop, { passive: true });
+      });
+      var railTick = 0;
+      blogCards.addEventListener("scroll", function () {
+        if (railTick) return;
+        railTick = requestAnimationFrame(function () { railTick = 0; railSync(); });
+      }, { passive: true });
+
+      var railWidth = -1;
+      new ResizeObserver(function () {
+        var w = blogCards.clientWidth - (isRail() ? 2 : 0); // its 1px side padding
+        if (w === railWidth) return;   // height changes are our own doing
+        railWidth = w;
+        railStop();
+        blogBand.classList.toggle("is-rail", w >= 584);
+        fitBlog();
+        railSync();
+      }).observe(blogCards);
+
+      new IntersectionObserver(function (entries, obs) {
+        if (!entries[0].isIntersecting) return;
+        obs.disconnect();
+        railSeen = true;
+        railSync();
+      }, { rootMargin: "200px 0px" }).observe(blogCards);
+    }
   }
 
   /* ---- Footer seal: first-view glow flourish ----------------------------

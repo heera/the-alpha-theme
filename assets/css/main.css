@@ -2617,6 +2617,76 @@ h1, h2, h3, h4 {
   aspect-ratio: auto;
   height: var(--card-media-h);
 }
+/* ⭐ HIS CALL, 2026-12-27: the row slides sideways through
+   the latest 12 posts, then a "View all posts" card. theme.js sets .is-rail
+   (when the column holds two cards or more, tablets included) and loads
+   cards three at a time. At rest it looks exactly like the plain row above:
+   same card widths, same trimmed photos. Stacked cards (phones) never get it. */
+/* ⭐ HIS CALL, 2026-12-27: the arrows sit either side of "View all posts". */
+.blog-cta__row { display: contents; }
+.blog-cta__row button { display: none; }
+#blog.is-rail .blog-cta__row { display: flex; align-items: center; justify-content: center; gap: 1rem; }
+#blog.is-rail .blog-cta__row button { display: grid; }
+.blog-cta__row button {
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: color var(--t-fast), border-color var(--t-fast), opacity var(--t-fast);
+}
+.blog-cta__row button:hover { color: var(--accent); border-color: var(--accent); }
+.blog-cta__row button[aria-disabled="true"] {
+  opacity: 0.65;
+  cursor: default;
+  color: var(--ink-soft);
+  border-color: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+#blog .cards { --rail-n: 3; }
+@container blog-column (width < 888px) {
+  #blog .cards { --rail-n: 2; }
+}
+#blog.is-rail .cards {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--rail-n) - 1) * 1.5rem) / var(--rail-n));
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;   /* a swipe at the end must not go "back" */
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  /* Room for the light card's soft shadow, which the scroller would clip. */
+  padding-bottom: 16px;
+  margin-bottom: -16px;
+  /* And 1px each side, or rounding shaves the outer cards' borders. */
+  padding-inline: 1px;
+  margin-inline: -1px;
+  scroll-padding-inline: 1px;
+}
+#blog.is-rail .cards::-webkit-scrollbar { display: none; }
+#blog.is-rail .cards.is-gliding { scroll-snap-type: none; }
+#blog.is-rail .cards > .card { display: flex; flex-direction: column; grid-column: auto; scroll-snap-align: start; }
+#blog.is-rail .cards > .card .card__media { flex: none; }
+#blog.is-rail:not(.is-fitted) .cards > .card .card__media { aspect-ratio: 16 / 10; }
+/* theme.js reads each card's own height with this on, never painted. */
+#blog .cards.is-measuring { align-items: start; }
+#blog .cards.is-measuring > .card { height: auto; align-self: start; }
+/* Spare height goes under the excerpt: stretching a clamped one shows the
+   line after its "...". */
+#blog.is-rail .card__excerpt { flex: none; margin-bottom: auto; }
+/* A later card with a long title gives up excerpt lines, not row height. */
+#blog.is-rail .card__excerpt[style*="--lines"] {
+  display: -webkit-box;
+  -webkit-line-clamp: var(--lines);
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* Window narrowed after loading: back to the three printed cards. */
+#blog:not(.is-rail) .cards > [data-rail-added] { display: none; }
 .card {
   position: relative;          /* anchor for the stretched title link */
   display: flex;
@@ -2728,6 +2798,51 @@ h1, h2, h3, h4 {
 .card:hover .card__more::after,
 .card:focus-within .card__more::after,
 .card__more:hover::after { margin-left: 6px; }
+/* Last card of the home row (see #blog.is-rail). ⭐ HIS CALL, 2026-12-27:
+   the post count over the brand diamond, on a faint accent glow. Picked from
+   three; rejected a list of earlier posts and a mosaic of covers. */
+.card--end {
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  padding: 1.4rem;
+  text-align: center;
+  color: var(--ink-soft);
+}
+/* Two classes plus [data-theme]: it has to outrank the cards' background shorthand. */
+[data-theme] .card.card--end { background-image: radial-gradient(90% 60% at 50% 45%, color-mix(in srgb, var(--accent) 9%, transparent), transparent); }
+.card--end:hover { color: var(--ink-soft); }
+.card--end__kicker,
+.card--end__more {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.card--end__kicker { font-size: 0.7rem; letter-spacing: 0.14em; }
+.card--end__more { font-size: 0.76rem; letter-spacing: 0.12em; }
+.card--end__more::after { content: " \2192"; transition: margin var(--t-fast); }
+.card--end:hover .card--end__more::after,
+.card--end:focus-visible .card--end__more::after { margin-left: 6px; }
+.card--end__count {
+  font-family: var(--font-display);
+  font-size: 4.4rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink-head);
+}
+.card--end__text { font-size: 0.95rem; }
+/* The sidebar's diamond between two lines that fade outward. */
+.card--end__rule {
+  width: 120px;
+  height: 8px;
+  background: var(--accent);
+  --joiner:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M4 .5 7.5 4 4 7.5 .5 4z' fill='black'/%3E%3C/svg%3E") center / 8px 8px no-repeat,
+    linear-gradient(to right, transparent, #000 calc(50% - 7px), transparent calc(50% - 7px) calc(50% + 7px), #000 calc(50% + 7px), transparent) center / 100% 1px no-repeat;
+  -webkit-mask: var(--joiner);
+  mask: var(--joiner);
+}
 
 /* Light-mode card: mirror the dark structure (clear surface lift + visible
    border + slightly-darker media panel) using warm equivalents instead of
@@ -2892,15 +3007,27 @@ h1, h2, h3, h4 {
   flex: 0 1 56px;
   min-width: 28px;
   height: 8px;
-  background: color-mix(in srgb, var(--accent) 70%, var(--ink));
-  opacity: 0.55;
+  /* Full accent: a softened mix at 55% read as faint (his note, 2026-12-27).
+     The line is strongest at the diamond and eases off toward the words. */
+  background: var(--accent);
   --joiner:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M4 .5 7.5 4 4 7.5 .5 4z' fill='black'/%3E%3C/svg%3E") center / 8px 8px no-repeat,
-    linear-gradient(to right, #000 calc(50% - 7px), transparent calc(50% - 7px) calc(50% + 7px), #000 calc(50% + 7px)) center / 100% 1px no-repeat;
+    linear-gradient(to right, rgb(0 0 0 / 30%), #000 calc(50% - 7px), transparent calc(50% - 7px) calc(50% + 7px), #000 calc(50% + 7px), rgb(0 0 0 / 30%)) center / 100% 1px no-repeat;
   -webkit-mask: var(--joiner);
   mask: var(--joiner);
 }
 .blog-cta__icon { width: 13px; height: 13px; flex: none; }
+/* ⭐ HIS CALL, 2026-12-27: with the arrows showing, the topic row looks as
+   wide as the arrow row above. The joiner takes up the slack. The small
+   negative margins cancel the links' padding, the blank edge inside the code
+   icon and the last letter's spacing, so what you SEE lines up. Then 3px in
+   on each side: matched to the pixel, straight text looked wider than the
+   round arrows, which reach their full width at a single point. */
+#blog.is-rail .blog-cta { display: grid; grid-template-columns: auto; justify-content: center; }
+#blog.is-rail .blog-cta__topics { padding-inline: 3px; }
+#blog.is-rail .blog-cta__topics::before { flex: 1 1 28px; }
+#blog.is-rail .blog-cta__topic--tech { margin-left: calc(-0.1rem - 1.7px); }
+#blog.is-rail .blog-cta__topic--perf { margin-right: calc(-0.1rem - 0.1em); }
 
 /* Section titles — uniform uppercase editorial scale */
 #blog .section-heading,

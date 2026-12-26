@@ -1550,6 +1550,7 @@ add_filter( 'the_content', 'the_alpha_show_tags_in_code', 9 );
 
 require THE_ALPHA_DIR . '/inc/template-tags.php';
 require THE_ALPHA_DIR . '/inc/paper.php';
+require THE_ALPHA_DIR . '/inc/blog-rail.php';
 require THE_ALPHA_DIR . '/inc/banner-image.php';
 require THE_ALPHA_DIR . '/inc/agent-readiness.php';
 require THE_ALPHA_DIR . '/inc/missed-schedule-healer.php';

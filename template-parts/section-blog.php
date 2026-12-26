@@ -1,6 +1,7 @@
 <?php
 /**
  * Section: Latest blog posts (3 most recent; a short row shows 2, see main.css #blog .cards).
+ * Where cards sit side by side the row slides sideways to the latest 12 (inc/blog-rail.php).
  *
  * @package TheAlpha
  */
@@ -12,13 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 $ta_blog = get_page_by_path( 'blog' );
 $ta_blog_url = $ta_blog ? get_permalink( $ta_blog ) : the_alpha_page_url( 'blog' );
 
-$ta_latest = new WP_Query( array(
-	'post_type'           => 'post',
-	'post_status'         => 'publish',
-	'posts_per_page'      => 3,
-	'ignore_sticky_posts' => true,
-	'no_found_rows'       => true,
-) );
+$ta_latest = the_alpha_rail_query();
 ?>
 <section id="blog" class="section" aria-label="<?php esc_attr_e( 'Latest writing', 'the-alpha' ); ?>">
 	<div class="wrap">
@@ -29,7 +24,7 @@ $ta_latest = new WP_Query( array(
 		</div>
 
 		<?php if ( $ta_latest->have_posts() ) : ?>
-			<div class="cards reveal">
+			<div class="cards reveal" id="blog-cards" data-total="<?php echo esc_attr( the_alpha_rail_total() ); ?>" data-src="<?php echo esc_url( rest_url( 'the-alpha/v1/blog-cards' ) ); ?>">
 				<?php
 				while ( $ta_latest->have_posts() ) :
 					$ta_latest->the_post();
@@ -38,6 +33,15 @@ $ta_latest = new WP_Query( array(
 				wp_reset_postdata();
 				?>
 			</div>
+			<?php // The row's last card; theme.js adds it once every post is in. ?>
+			<template id="blog-rail-end"><a class="card card--end" href="<?php echo esc_url( $ta_blog_url ); ?>">
+				<?php $ta_count = (int) wp_count_posts( 'post' )->publish; ?>
+				<span class="card--end__kicker"><?php esc_html_e( 'On the blog', 'the-alpha' ); ?></span>
+				<span class="card--end__count"><?php echo esc_html( number_format_i18n( $ta_count ) ); ?></span>
+				<span class="card--end__rule" aria-hidden="true"></span>
+				<span class="card--end__text"><?php echo esc_html( _n( 'post on software and perfume', 'posts on software and perfume', $ta_count, 'the-alpha' ) ); ?></span>
+				<span class="card--end__more"><?php esc_html_e( 'View all posts', 'the-alpha' ); ?></span>
+			</a></template>
 
 			<?php
 			// "View all posts" is the one button; two quiet topic links branch off
@@ -46,7 +50,12 @@ $ta_latest = new WP_Query( array(
 			// outside Perfumery, Perfumery = its category (see the_alpha_topics()).
 			?>
 			<div class="section__cta blog-cta blog-cta--branched">
-				<a class="btn btn--ghost blog-cta__main" href="<?php echo esc_url( $ta_blog_url ); ?>"><?php esc_html_e( 'View all posts', 'the-alpha' ); ?></a>
+				<?php // The arrows show only while the row can slide (#blog.is-rail, set by theme.js). ?>
+				<div class="blog-cta__row">
+					<button type="button" data-rail="prev" aria-controls="blog-cards" aria-disabled="true" aria-label="<?php esc_attr_e( 'Newer posts', 'the-alpha' ); ?>"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></button>
+					<a class="btn btn--ghost blog-cta__main" href="<?php echo esc_url( $ta_blog_url ); ?>"><?php esc_html_e( 'View all posts', 'the-alpha' ); ?></a>
+					<button type="button" data-rail="next" aria-controls="blog-cards" aria-label="<?php esc_attr_e( 'Older posts', 'the-alpha' ); ?>"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
+				</div>
 				<nav class="blog-cta__topics" aria-label="<?php esc_attr_e( 'Posts by topic', 'the-alpha' ); ?>">
 					<a class="blog-cta__topic blog-cta__topic--tech" href="<?php echo esc_url( the_alpha_tech_url() ); ?>">
 						<svg class="blog-cta__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="m13.5 5.5-3 13"/></svg>
