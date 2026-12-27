@@ -126,6 +126,9 @@ add_action( 'after_setup_theme', 'the_alpha_content_width', 0 );
  * "Note" style for the Quote block: the same accent rule and italic as a
  * pull quote, but at body size, for a longer aside (two paragraphs or so)
  * that should stand out without shouting. Pick it in the block's Styles panel.
+ *
+ * "Simple rows" style for the Table block: only the lines between rows, for a
+ * small table where the default boxes are too much.
  */
 function the_alpha_block_styles() {
 	register_block_style(
@@ -133,6 +136,13 @@ function the_alpha_block_styles() {
 		array(
 			'name'  => 'note',
 			'label' => __( 'Note', 'the-alpha' ),
+		)
+	);
+	register_block_style(
+		'core/table',
+		array(
+			'name'  => 'rows',
+			'label' => __( 'Simple rows', 'the-alpha' ),
 		)
 	);
 }

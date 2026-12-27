@@ -4631,6 +4631,50 @@ body.single .prose { max-width: none; margin-inline: 0; }
    what to write. */
 .prose :is(pre, code) { font-variant-ligatures: none; }
 
+/* Tables. WordPress draws a 3px line under the header and full-strength boxes;
+   here every table gets soft boxes and a tinted header instead. The block's
+   "Simple rows" style keeps only the lines between rows. The Paper look has its
+   own tables in paper.css; :where() keeps that guard from adding specificity.
+   Scoped to the block, because the old code highlighter also builds its code
+   from tables. */
+:where(:root:not([data-look="paper"])) .prose .wp-block-table table { width: 100%; border-collapse: collapse; font-size: 0.93em; }
+:where(:root:not([data-look="paper"])) .prose .wp-block-table :is(thead, tfoot) { border: 0; }
+:where(:root:not([data-look="paper"])) .prose .wp-block-table :is(th, td) {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  line-height: 1.55;
+}
+:where(:root:not([data-look="paper"])) .prose .wp-block-table th {
+  color: var(--ink-dim);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--ink-dim) 9%, transparent);
+}
+:where(:root:not([data-look="paper"])) .prose .wp-block-table th:not([class*="has-text-align"]) { text-align: left; }
+:where(:root:not([data-look="paper"])) .prose .wp-block-table.is-style-rows :is(th, td) { border-width: 0 0 1px; }
+:where(:root:not([data-look="paper"])) .prose .wp-block-table.is-style-rows th { background: none; }
+:where(:root:not([data-look="paper"])) .prose .wp-block-table.is-style-stripes { border-bottom-color: var(--border); }
+:where(:root:not([data-look="paper"])) .prose .wp-block-table.is-style-stripes tbody tr:nth-child(odd) { background-color: color-mix(in srgb, var(--ink-dim) 7%, transparent); }
+/* --ink-dim is too faint for header text on the dark ground. */
+[data-theme="dark"]:not([data-look="paper"]) .prose .wp-block-table th { color: var(--ink-soft); }
+/* A soft shadow on the edge where a wide table has more to scroll to. The first
+   two layers are the page colour and move with the table, so they cover the
+   shadow once that end is reached. A table that fits never shows it. */
+:where(:root:not([data-look="paper"])) .prose .wp-block-table {
+  --table-shade: rgba(58, 44, 30, 0.26);
+  background:
+    linear-gradient(to right, var(--bg) 40%, transparent) left / 36px 100% no-repeat local,
+    linear-gradient(to left, var(--bg) 40%, transparent) right / 36px 100% no-repeat local,
+    linear-gradient(to right, var(--table-shade), transparent) left / 14px 100% no-repeat scroll,
+    linear-gradient(to left, var(--table-shade), transparent) right / 14px 100% no-repeat scroll;
+}
+[data-theme="dark"]:not([data-look="paper"]) .prose .wp-block-table { --table-shade: rgba(0, 0, 0, 0.6); }
+/* On a phone, fixed equal columns cut words in the middle. Let the columns fit
+   their words; a table that is still too wide scrolls sideways in its box. */
+@media (max-width: 640px) {
+  :where(:root:not([data-look="paper"])) .prose .wp-block-table table { table-layout: auto; }
+  :where(:root:not([data-look="paper"])) .prose .wp-block-table table :is(th, td) { padding: 0.5rem; overflow-wrap: normal; }
+}
+
 /* Copy button — injected by theme.js as a sibling of each <pre> inside
    .prose, held by a .code-wrap positioning context. It must NOT live inside
    the <pre>: plugins that re-render code blocks re-serialise the pre's

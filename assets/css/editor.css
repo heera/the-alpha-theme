@@ -112,6 +112,25 @@
 /* Same as main.css: |>, => and -> show as typed, not as joined symbols. */
 .editor-styles-wrapper :is(pre, code) { font-variant-ligatures: none; }
 
+/* Tables, same as main.css. */
+.editor-styles-wrapper .wp-block-table table { width: 100%; border-collapse: collapse; font-size: 0.93em; }
+.editor-styles-wrapper .wp-block-table :is(thead, tfoot) { border: 0; }
+.editor-styles-wrapper .wp-block-table :is(th, td) {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  line-height: 1.55;
+}
+.editor-styles-wrapper .wp-block-table th {
+  color: var(--ink-soft);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--ink-dim) 9%, transparent);
+}
+.editor-styles-wrapper .wp-block-table th:not([class*="has-text-align"]) { text-align: left; }
+.editor-styles-wrapper .wp-block-table.is-style-rows :is(th, td) { border-width: 0 0 1px; }
+.editor-styles-wrapper .wp-block-table.is-style-rows th { background: none; }
+.editor-styles-wrapper .wp-block-table.is-style-stripes { border-bottom-color: var(--border); }
+.editor-styles-wrapper .wp-block-table.is-style-stripes tbody tr:nth-child(odd) { background-color: color-mix(in srgb, var(--ink-dim) 7%, transparent); }
+
 .editor-styles-wrapper img,
 .editor-styles-wrapper .wp-block-image img {
   border-radius: var(--radius-sm);
